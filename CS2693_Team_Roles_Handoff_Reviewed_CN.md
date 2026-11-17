@@ -1,82 +1,134 @@
-# CS 269-3 · Agentic-Slack 三人分工与对接
+# CS 269-3 · 三人分工与对接
 
-## 共同约定
+UCLA · Fall 2026
 
-基线模式（Baseline）和结构化模式（Structured）共用 mini-SWE-agent v2.4.6 与 MiniMax M2.5，通过 Amazon Bedrock 调用。表中的 A、B、C 为组员代号。
+## 01 · 共同约定
 
-| 负责人 | 主要交付 | 对接 |
+### 三个人分别交什么
+
+先确认角色和 API，再并行开工。HTTP 接口细节以本节和随后冻结的 Spec 为准。
+
+我们用同一个 Coding Agent 和通过 Amazon Bedrock 调用的 MiniMax M2.5 写 Slack 消息后端，比较普通自然语言输入（Baseline）与结构化规格加自动反馈（Structured）。下面的 A/B/C 是组员代号。
+
+| 负责人 | 主要交付物 | 交给谁 |
 | --- | --- | --- |
-| A · 需求与评估设计 | 自然语言任务、结构化规格、实验计划、结果汇总和图表 | 规格给 B/C，结果给全组 |
-| B · Agent 与集成 | Adapter、Runner、两种模式的实测运行及日志 | 运行配置给全组，生成的代码给 C，日志给 A |
-| C · 起点与测试 | 可启动的 Starter、开发测试、独立评分测试和实测分数 | Starter 和开发测试给 B，独立分数给 A |
+| A · 需求与评估设计 | 自然语言任务、结构化 Spec、实验计划、结果汇总和图表。 | Spec → B/C，结果 → 全组。 |
+| B · Agent 与集成 | 验证框架和模型，写 Runner，执行两种模式并保留日志。 | 运行配置 → 全组，成品 → C，日志 → A。 |
+| C · 起点与测试 | 可启动的 Starter、开发测试、独立评分测试和实测分数。 | Starter 与开发测试 → B，分数 → A。 |
 
-## API 合同
+### 全组共用的 API 合同
 
-| 任务 | 请求 | 成功响应与边界 |
+| 任务 / 请求 | 成功响应与边界 |
+| --- | --- |
+| 创建频道 · `POST /channels` · 输入 `{"name":"general"}` | `201`，返回 `{"id":1,"name":"general"}` 并保存。空名称 `400`，重复名称 `409`。 |
+| 发送消息 · `POST /channels/{id}/messages` · 输入 `{"content":"hello"}` | `201`，返回 `{"id":1,"channel_id":1,"content":"hello"}` 并保存。空消息 `400`，频道不存在 `404`。 |
+| 消息历史（可选） · `GET /channels/{id}/messages` | `200`，返回 `{"messages":[...]}`，按消息 ID 升序，只含指定频道的数据。已有频道无消息时返回空列表，频道不存在 `404`。 |
+
+示例中的 ID 由数据库生成。HTTP 状态码表示请求结果，`201` 代表创建成功，`400` 代表输入不满足业务规则，`404` 代表找不到频道，`409` 代表名称冲突。
+
+**开工时确认**　A 与 C 核对空白字符、重复名称大小写、缺字段或类型错误的处理，以及多个错误同时出现时的优先级。将共识写进 Spec，B 核对执行配置。正式评分仅覆盖已约定的行为。
+
+## 02 · A · 把需求写成能验收的规则
+
+负责定义目标、比较方法和结果解释。
+
+### 先交需求与规格
+
+为每个必做任务准备两份匹配的输入。普通请求保留业务目标，供 Baseline 使用。Structured 使用对应的 Spec，明确请求路径、字段、状态码、存储行为、开发测试和完成条件。
+
+| 创建频道示例 | 交给 B 的实际内容 |
+| --- | --- |
+| 方式一 · Baseline | 让用户在这个 Slack 后端创建一个有名字的频道，并在成功时返回频道 ID。 |
+| 方式二 · Structured | `POST /channels` 接收 `name`。有效名称写入 SQLite，返回 `201` 和 `id` / `name`。空名称返回 `400`，重复名称返回 `409`。 |
+
+Intent Sheet 可给全组查阅，记录原始任务对应的业务意图、条件和 Spec。正式运行时，B 只给 Baseline 原始任务句子，给 Structured 对应的 Spec 和 C 的开发测试。
+
+| 文件 | 内容及交接 |
+| --- | --- |
+| `specs/intent_sheet.md` | 逐项对应原始 Prompt、意图和 Spec 文件。交 B 取输入，交 C 对照测试。 |
+| `specs/create_channel.md`、`specs/post_message.md` | 列输入、响应、存储、边界、前置条件、开发测试和完成标准。可选任务纳入后增加 `specs/message_history.md`。 |
+| `benchmarks/experiment_plan.md` | 写同起点、同预算、计划轮数、统计口径和故障分类。让 B、C 确认他们能提供对应数据。 |
+| `benchmarks/results.csv`、`benchmarks/compare.py` | 拿到 B 的真实日志和 C 的独立分数后，用 `run_id` 合并并汇总。`compare.py` 可在第一轮结束后再写。 |
+
+**验收**　C 能按 Spec 写测试，B 能判断两种模式各加载哪些文件。结果表能从 `run_id` 找回原始记录，并说明 Spec 与反馈同时变化。
+
+> **给你的 AI 助手**　用创建频道举例解释 Intent、Spec 和外环，按已确认 API 起草两个任务的普通 Prompt 与 Spec，再列实验计划草稿。把待确认项标出来，实验结果留空等真实数据。
+
+## 03 · B · 把 Agent 和测试反馈跑起来
+
+mini-SWE-agent 是候选框架。两种方式及自动修复共用通过 Amazon Bedrock 调用的 MiniMax M2.5。
+
+### 先跑一个最小验证
+
+优先核对 Columbia 课程仓库可用的配置，再验证官方 mini-SWE-agent 或同类候选。先验证它能从脚本接收任务，在单独目录改一份示例文件并输出日志，再核实模型权限、费用和运行上限。
+
+**给全组一张配置卡**　记录 Agent 名称与版本 / commit、服务商、精确模型 ID、推理设置、执行环境、共同预算及调用方式。项目模型是 Amazon Bedrock 上的 MiniMax M2.5，区域为 `us-east-2`，模型 ID 为 `minimax.minimax-m2.5`。框架使用的配置值为 `bedrock/converse/minimax.minimax-m2.5`。
+
+**运行顺序**　Runner 给任务 → Agent 调用模型并改代码 → Structured 的 Runner 运行 pytest → 若失败，将诊断发回 Agent，用同一个模型改代码后再测试。
+
+| 交付物 | 实现和验收 |
+| --- | --- |
+| `agent/adapter.py` | 接入已验证的 Agent。提供启动及继续修复的方法，保留同轮工作目录。 |
+| `agent/run.py` | 按 task/mode 装入输入，复制 Starter，按顺序运行必做任务。Structured 把 C 的失败诊断反馈给 Agent，每项最多追加两次修复。 |
+| `runs/<run_id>/workspace/` | 每种模式每轮新建。Baseline 只加入普通任务，Structured 有 Spec 和开发 Checks。两种模式均隔离最终评估资料。 |
+| `runs/<run_id>/log.json` | 写 `run_id`、`mode`、`task`、Agent/模型版本、状态、耗时、重试和人工介入，并保存可用的动作、退出码、诊断和代码 diff。 |
+
+**验收**　两种模式均可从相同起点跑起来。闭环演示能追踪真实 FAIL、反馈交给 Agent、代码有修改、再次测试及其结果。运行时设置目录、时间与费用边界，并记录实际执行隔离。
+
+> **给你的 AI 助手**　基于实际验证的框架和版本，起草 Adapter 和 Runner。用真实 pytest 输出演示一次自动反馈，说明怎样复核工作目录、日志和两个模式的输入范围。
+
+## 04 · C · 提供起始代码和两套测试
+
+开发测试负责给 Agent 反馈，独立测试负责给最终代码评分。
+
+### 先把 Starter 跑通
+
+准备 `requirements.txt`、`starter_app/main.py` 和 `starter_app/db.py`。`GET /health` 返回 `200`，必做业务路由接受合同中的请求字段，收到有效请求先返回 `501`（占位实现）。
+
+SQLite 起始表为 `channels(id,name)` 和 `messages(id,channel_id,content)`。数据库路径可配置，测试用临时数据库。C 手写起点和测试，业务路由的实现由 Agent 生成。
+
+### 开发测试与独立评分
+
+两套测试都由 C 编写，用 pytest 断言 API 行为。开发测试的失败输出可反馈给 Structured。独立评分由 C 在两种方式结束后执行，用同一版本的测试计算通过数。
+
+| 文件 | 谁能用，怎么验收 |
+| --- | --- |
+| `checks/dev/test_channels.py` | Structured 可用。正常创建 `201`、空名称 `400`、重复 `409`。 |
+| `checks/dev/test_messages.py` | Structured 可用。预备已有频道，检查正常发送 `201`、空消息 `400`、不存在频道 `404`。 |
+| `checks/dev/test_history.py` | 纳入可选任务时增加，检查顺序、频道隔离、`404`。 |
+| `evaluation/test_*.py` | Agent 运行结束后由 C 执行，两种模式使用同一版本。用不同输入覆盖约定边界，并有独立的已存在频道夹具。 |
+
+**交 B**　Starter 位置、启动方式、测试命令、工作目录和数据库配置。先验证 Starter 的 `/health` 通过，业务测试执行到断言并因 `501` 失败。
+
+**交 A**　按 `run_id` 提供独立评分的 `passed/total`、分任务结果、运行状态。启动失败和环境执行失败要标明原因。确认测试导入的是该轮生成的代码。
+
+> **给你的 AI 助手**　按合同设计 `501` Starter 和两套 pytest。说明如何指定生成代码与临时数据库，如何为发送消息单独准备频道。独立评估文件只在评分端使用。
+
+## 05 · 对接与展示
+
+### 从并行开工到交付
+
+先用两个必做任务跑通一轮，再扩展重复实验或可选历史任务。
+
+| 阶段 | 负责人 | 验证标准 |
 | --- | --- | --- |
-| 创建频道 | `POST /channels`，请求体 `{"name":"general"}` | `201`，保存并返回 `{"id":1,"name":"general"}`。空名称 `400`，重复名称 `409`。 |
-| 发送消息 | `POST /channels/{id}/messages`，请求体 `{"content":"hello"}` | `201`，保存并返回 `{"id":1,"channel_id":1,"content":"hello"}`。空消息 `400`，频道不存在 `404`。 |
-| 消息历史（可选） | `GET /channels/{id}/messages` | `200`，返回 `{"messages":[...]}`，只含该频道的消息，按消息 ID 升序。已有频道无消息时返回空列表，频道不存在 `404`。 |
+| 开工 | 全组 | 确认角色、版本、API 草案、待定边界和预算。A/C 对齐测试语义，B 验证 Agent 与模型。 |
+| 第一次对接 | A → B/C，C → B | B 能读取普通 Prompt 和 Spec，能用同一份 Starter 启动、执行 C 的开发测试。 |
+| 真实运行 | B → C/A | 两个模式各有一轮输出、独立目录和日志。C 能按 `run_id` 找到候选代码，A 可查开发耗时和人工介入。 |
+| 评分与展示 | C → A，全组 | 同一套独立测试生成分数。A 用日志和分数出 Benchmark，全组准备设计图、API Demo 和一条闭环轨迹。 |
 
-ID 由数据库生成。A 与 C 共同确认空白字符、名称大小写、缺字段、类型错误及多个错误的优先顺序，再写入冻结的 Spec。B 据此核对输入和执行配置，正式评分覆盖已约定的行为。
+提交时附运行方法和实测输出。B 检查跨模块对接，具体问题由对应模块负责人修复。
 
-## A · 需求与评估设计
+### 统一记录口径
 
-为每个必做任务准备一条自然语言提示和一份结构化规格。以创建频道为例，Baseline 输入是「让用户在这个 Slack 后端创建一个有名字的频道，并在成功时返回频道 ID」。Structured 的 Spec 写清 `POST /channels` 的字段、存储、状态码、开发测试和完成条件。
+B 记录开发开始到停止的耗时、追加修复次数和人工纠偏次数。人工纠偏指人补充提示、改代码或手动重启等介入。A 单独记录准备 Spec、测试或实验所花的人力（能取得时）。C 单独记录独立测试分数与评分状态。
 
-| 文件 | 内容与交接 |
-| --- | --- |
-| `specs/intent_sheet.md` | 对应原始 Prompt、业务意图和 Spec。B 据此选择输入，C 据此编写测试。 |
-| `specs/create_channel.md`、`specs/post_message.md` | 记录接口、前置条件、边界行为和验收。可选任务纳入后增加 `specs/message_history.md`。 |
-| `benchmarks/experiment_plan.md` | 写明同起点、同预算、计划轮数、统计口径和故障分类，与 B/C 对齐数据。 |
-| `benchmarks/results.csv`、`benchmarks/compare.py` | 按 `run_id` 合并 B 的真实日志和 C 的独立评分；汇总代码可在首轮结束后再写。 |
+按事先约定报告预算耗尽、候选代码失败、基础设施错误与重跑。人工调试和演示用故障样例应标记用途，避免混进正式 Benchmark。
 
-验收时，B 能确定两种模式各加载哪些文件，C 能按规格测试，且结果表能追溯到每轮原始记录。结果解释以「规格＋反馈」的组合效果为单位。
+### 组内里程碑建议
 
-## B · Agent 与集成
+沿用原计划的节奏。11/16–11/22 争取完成模块和集成，11/20 检查真实闭环是否跑通。11/23–11/25 争取完成 Benchmark、Demo 和展示材料。若 11/20 仍卡在闭环，优先保住两个必做任务。
 
-| 配置 | 已核实内容 |
-| --- | --- |
-| Coding Agent | mini-SWE-agent v2.4.6 |
-| 模型与服务 | MiniMax M2.5，经 Amazon Bedrock 调用 |
-| 区域 | `us-east-2` |
-| Bedrock 模型 ID | `minimax.minimax-m2.5` |
-| Adapter 配置值 | `bedrock/converse/minimax.minimax-m2.5` |
-| 已完成 | PR #1 已合并 `agent/adapter.py` 与 README。Adapter 可用任务、工作目录和输出路径启动交互式运行，smoke test 验证了修改 `toy.py` 并保存 JSON 轨迹。 |
+旧稿中的 11/30 展示日期是原组内安排，正式展示日期以课程公告为准。
 
-配置交给全组时，补记实际的推理设置、执行环境、共用预算和调用方式。认证使用环境变量 `AWS_REGION_NAME` 和 `AWS_BEARER_TOKEN_BEDROCK`，凭据留在本地会话。
-
-| 文件或目录 | 下一步及验收 |
-| --- | --- |
-| `agent/adapter.py` | 在已验证的交互式启动基础上，确认 Runner 可用的非交互式调用和同轮修复方式。 |
-| `agent/run.py` | 按 task/mode 载入输入，复制 Starter，执行两个必做任务。结构化模式中自动运行 pytest，每项最多追加两次修复。 |
-| `runs/<run_id>/workspace/` | 每轮新目录。Baseline 接收自然语言任务，Structured 接收 Spec 及开发测试。两种模式的工作目录均与最终评分资料隔离。 |
-| `runs/<run_id>/log.json` | 记录 `run_id`、模式、任务、Agent/模型版本、状态、耗时、重试及人工介入，并保留可取得的动作、退出码、诊断和 diff。 |
-
-实际演示应追踪一条真实的 pytest 失败记录，展示 Runner 将诊断交给 Agent、MiniMax M2.5 提出修改、Agent 应用修改以及 Runner 重测的结果。两种模式应从同一 Starter 开始，并使用一致的时间和费用边界。
-
-## C · 起始代码与测试
-
-`requirements.txt`、`starter_app/main.py` 和 `starter_app/db.py` 组成可启动的 Starter。`GET /health` 返回 `200`，业务路由接受合同中的请求字段并在占位实现中对有效请求返回 `501`。SQLite 起始表为 `channels(id,name)` 和 `messages(id,channel_id,content)`，数据库路径可配置，测试使用临时数据库。业务路由由 Agent 实现。
-
-| 文件 | 测试内容 |
-| --- | --- |
-| `checks/dev/test_channels.py` | 创建频道成功 `201`、空名称 `400`、重复名称 `409`。 |
-| `checks/dev/test_messages.py` | 独立准备已有频道，检查发送成功 `201`、空消息 `400`、频道不存在 `404`。 |
-| `checks/dev/test_history.py` | 纳入可选任务时检查顺序、频道隔离和 `404`。 |
-| `evaluation/test_*.py` | 正式评分端用同一版本测试两种模式的生成代码，使用不同测试输入覆盖约定边界，独立准备已有频道。 |
-
-交 B 前确认 Starter 的健康检查通过，业务开发测试能执行到断言并因 `501` 失败。交接内容包括 Starter 位置、启动方式、测试命令、工作目录和数据库配置。评分时确认测试导入了该轮生成的代码，按 `run_id` 把通过数、总数、分任务结果与运行状态交给 A，并注明启动或环境错误。
-
-## 对接、Benchmark 与展示
-
-| 阶段 | 对接情况 |
-| --- | --- |
-| 开工 | 全组确认 API、边界和预算。A/C 对齐测试语义，B 确认可用模型配置及调用方式。 |
-| 第一次对接 | A 交普通 Prompt 和 Spec，C 交 Starter 和开发测试，B 验证输入可加载、Starter 可启动、开发测试可运行。 |
-| 真实运行 | B 为两种模式分别产出独立工作目录和日志。C 按 `run_id` 找到生成的代码，A 取得开发耗时和人工介入记录。 |
-| 评分与展示 | C 用同一套独立测试评分，A 汇总 Benchmark，B 展示系统设计和真实反馈轨迹，C 演示 API 并解释两套测试。 |
-
-B 记录开发耗时、追加修复次数和人工纠偏次数。人工纠偏包括补提示、改代码和手动重启。A 在能取得时另记准备规格、测试或实验的人力；C 另记独立评分及状态。预算耗尽、代码失败、基础设施错误和重跑按预先约定记录，人工调试和演示样例标注用途。提交附运行方法和实测输出。
-
-原组内里程碑为 11/16–11/22 完成模块与集成、11/20 检查真实闭环、11/23–11/25 完成 Benchmark、Demo 和展示材料。闭环仍在调试时优先跑完两个必做任务，正式展示时间以课程公告为准。
+**展示分工建议**　A 讲研究问题、两种模式、Benchmark 和结论。B 讲系统设计与真实反馈轨迹。C 演示 API、解释开发测试与独立评分。
