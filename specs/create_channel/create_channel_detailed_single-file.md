@@ -1,4 +1,4 @@
-# Create Channel - Detailed Specification
+# Create Channel - Detailed Single-file Specification
 
 Route covered: `POST /channels`.
 
