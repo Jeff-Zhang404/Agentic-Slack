@@ -10,10 +10,16 @@ For this project, we plan to build a lightweight agentic system that can capture
 
 We use mini-SWE-agent (tested with v2.4.6) and MiniMax M2.5 through Amazon Bedrock in `us-east-2`. Both the natural-language baseline and the structured-specification workflow will use the same agent and model.
 
-## Agent Adapter
+## Current Progress
 
-`agent/adapter.py` takes a task description, a working directory, and a path for the run log. It starts an interactive mini-SWE-agent run and saves the trajectory as JSON. In our smoke test, the agent changed the requested return value in `toy.py` and saved the trajectory.
+| Component | Current implementation |
+| --- | --- |
+| A's [specs](specs/) | Natural-language baselines and short/detailed single-file specifications for Create Channel and Post Message, including API behavior and error cases. |
+| B's [adapter.py](agent/adapter.py) | Starts mini-SWE-agent in interactive or unattended mode, including Windows background execution. |
+| B's [run.py](agent/run.py) | Creates a workspace per run, supports Baseline/Structured modes, runs Structured development checks, feeds failures back for up to two repairs, and saves logs, trajectories, and code diffs. |
 
-## Next Step
+A real Bedrock smoke test updated `toy.py` correctly and passed pytest on the first attempt. Function documentation is in [agent/SPECIFICATION.md](agent/SPECIFICATION.md).
 
-We will add `agent/run.py` to run `pytest`, pass failure output back to the agent through the adapter, and rerun the tests after the agent makes a fix.
+## Next Steps
+
+Integrate the application starter and API development checks, validate repair after a real test failure, and compare Baseline and Structured runs using the same starter, model, and budget with independent evaluation.

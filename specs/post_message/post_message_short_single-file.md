@@ -1,4 +1,4 @@
-# Post Message - Short Specification
+# Post Message - Short Single-file Specification
 
 Route covered: `POST /channels/{id}/messages`.
 
