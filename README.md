@@ -17,6 +17,8 @@ We use mini-SWE-agent (tested with v2.4.6) and MiniMax M2.5 through Amazon Bedro
 | A's [specs](specs/) | Natural-language baselines and short/detailed single-file specifications for Create Channel and Post Message, including API behavior and error cases. |
 | B's [adapter.py](agent/adapter.py) | Starts mini-SWE-agent in interactive or unattended mode, including Windows background execution. |
 | B's [run.py](agent/run.py) | Creates a workspace per run, supports Baseline/Structured modes, runs Structured development checks, feeds failures back for up to two repairs, and saves logs, trajectories, and code diffs. |
+| C's [starter_app](starter_app/) | FastAPI + SQLite starter with database schemas, a health endpoint, and placeholder APIs for Create Channel and Post Message. |
+| C's [development checks](checks/dev/) | 25 automated tests covering API behavior, input validation, database persistence, and error handling. Validated against reference implementations. |
 
 A real Bedrock smoke test updated `toy.py` correctly and passed pytest on the first attempt. Function documentation is in [agent/SPECIFICATION.md](agent/SPECIFICATION.md).
 
