@@ -50,10 +50,10 @@ Run with `SLACK_DB_PATH` unset or use a distinct file per workspace.
 The same absolute override in two runs points to the same database. Set an
 environment override before importing the module-level `app`.
 
-C1 infrastructure tests live outside the copied Starter in `tests/c1/`. To
+C1 infrastructure tests live outside the copied Starter in `tests/starter/`. To
 run them locally from the repository root:
 
 ```sh
 python -m pip install pytest==8.3.5 httpx==0.28.1
-python -m pytest tests/c1/
+python -m pytest tests/starter/
 ```
