@@ -1,0 +1,370 @@
+{
+  "checkpoint_date": "2026-11-23",
+  "checkpoint_timezone": "America/Tijuana",
+  "exported_at_utc": "2026-11-24T00:41:00.645566+00:00",
+  "export_time_repository_commit": "0376af82449f6220cb7c2e317f2af45cad9463f0",
+  "scope": "Four selected Windows v2 integration runs; not repeated formal benchmark trials.",
+  "copy_policy": "Exported evidence is byte-for-byte unchanged. Runtime databases, caches, and environment files are omitted.",
+  "input_hash_format": "Original log input_sha256 uses UTF-8 prompt text with LF line endings; per-file manifest hashes use original raw bytes.",
+  "independent_evaluation": "pending",
+  "runs": [
+    {
+      "run_id": "20261124T000024Z-8d4e517906e4",
+      "task": "create_channel",
+      "mode": "baseline",
+      "status": "submitted",
+      "workspace": "20261124T000024Z-8d4e517906e4/workspace",
+      "elapsed_sec": 46.816,
+      "model_calls": 15,
+      "estimated_cost_usd": 0.0258375,
+      "development_passed": 5,
+      "development_total": 9,
+      "development_context": "post-hoc diagnostic",
+      "independent_evaluation": "pending",
+      "input_sha256": "139c10b51bd776cd284d724a390e179b88f2c5fc952b22ba8b91e731166330b0",
+      "starter_sha256": "0cea92992305981971f3de2e44cb987d79c84ca1a76ea44ecba52da48c4c7cab",
+      "checks_sha256": null
+    },
+    {
+      "run_id": "20261124T000111Z-a4fe8890ebec",
+      "task": "create_channel",
+      "mode": "structured",
+      "status": "dev_passed",
+      "workspace": "20261124T000111Z-a4fe8890ebec/workspace",
+      "elapsed_sec": 59.368,
+      "model_calls": 16,
+      "estimated_cost_usd": 0.0349149,
+      "development_passed": 9,
+      "development_total": 9,
+      "development_context": "in-run development checks",
+      "independent_evaluation": "pending",
+      "input_sha256": "c35812dc1009be6055dd379f888b540ce4fa0cc01085b5833dd8f31d1cfa42b4",
+      "starter_sha256": "0cea92992305981971f3de2e44cb987d79c84ca1a76ea44ecba52da48c4c7cab",
+      "checks_sha256": "e51c6e903aa1243933318406555c7a1d355e06298c0187b58951ef82f8dbc058"
+    },
+    {
+      "run_id": "20261123T235610Z-2f00ee5a6f14",
+      "task": "post_message",
+      "mode": "baseline",
+      "status": "submitted",
+      "workspace": "20261123T235610Z-2f00ee5a6f14/workspace",
+      "elapsed_sec": 78.694,
+      "model_calls": 25,
+      "estimated_cost_usd": 0.05798369999999999,
+      "development_passed": 4,
+      "development_total": 16,
+      "development_context": "post-hoc diagnostic",
+      "independent_evaluation": "pending",
+      "input_sha256": "c3e82b28b79d5bb13110711deba51d6be0ff0e476c453b1c7b5c19b64f0b7c72",
+      "starter_sha256": "0cea92992305981971f3de2e44cb987d79c84ca1a76ea44ecba52da48c4c7cab",
+      "checks_sha256": null
+    },
+    {
+      "run_id": "20261124T000211Z-da41bbab15ee",
+      "task": "post_message",
+      "mode": "structured",
+      "status": "dev_passed",
+      "workspace": "20261124T000211Z-da41bbab15ee/workspace",
+      "elapsed_sec": 63.79,
+      "model_calls": 19,
+      "estimated_cost_usd": 0.0458841,
+      "development_passed": 16,
+      "development_total": 16,
+      "development_context": "in-run development checks",
+      "independent_evaluation": "pending",
+      "input_sha256": "d61c1a0300d40d3df2d2ad0c1d84e8000bddf0fc4caafa4b6f10eb6d20016470",
+      "starter_sha256": "0cea92992305981971f3de2e44cb987d79c84ca1a76ea44ecba52da48c4c7cab",
+      "checks_sha256": "e51c6e903aa1243933318406555c7a1d355e06298c0187b58951ef82f8dbc058"
+    }
+  ],
+  "files": [
+    {
+      "path": "20261124T000024Z-8d4e517906e4/log.json",
+      "origin": "runs/integration/20261124T000024Z-8d4e517906e4/log.json",
+      "bytes": 2022,
+      "sha256": "bd13c04766311ab8cd12b62f2ebf3cf924003ea787fc2b4bf4e8e695b7867cd9"
+    },
+    {
+      "path": "20261124T000024Z-8d4e517906e4/input.md",
+      "origin": "runs/integration/20261124T000024Z-8d4e517906e4/input.md",
+      "bytes": 363,
+      "sha256": "46ae840966a69a2118def010a9a08988e63783f5117a5077344a18f0225f7b83"
+    },
+    {
+      "path": "20261124T000024Z-8d4e517906e4/changes.diff",
+      "origin": "runs/integration/20261124T000024Z-8d4e517906e4/changes.diff",
+      "bytes": 1992,
+      "sha256": "0a17f1609ad05f4015bd0c46995a6758b905f1f238a794bd1e56bd19b13f5033"
+    },
+    {
+      "path": "20261124T000024Z-8d4e517906e4/agent-0.json",
+      "origin": "runs/integration/20261124T000024Z-8d4e517906e4/agent-0.json",
+      "bytes": 150043,
+      "sha256": "3bfe5d9b585d10935e36cdceaa65e0d20885569bf4e09bca06f0435bf392f199"
+    },
+    {
+      "path": "20261124T000024Z-8d4e517906e4/agent-0.txt",
+      "origin": "runs/integration/20261124T000024Z-8d4e517906e4/agent-0.txt",
+      "bytes": 259,
+      "sha256": "da09dd09909260f892ef540474bae6ad9c037344fd5e6260ec45ec242fc12e05"
+    },
+    {
+      "path": "20261124T000024Z-8d4e517906e4/workspace/db.py",
+      "origin": "runs/integration/20261124T000024Z-8d4e517906e4/workspace/db.py",
+      "bytes": 971,
+      "sha256": "840f89da461909f1bb267e7ef784597a81d7913c6d581c785563ad685de325eb"
+    },
+    {
+      "path": "20261124T000024Z-8d4e517906e4/workspace/main.py",
+      "origin": "runs/integration/20261124T000024Z-8d4e517906e4/workspace/main.py",
+      "bytes": 2139,
+      "sha256": "b19a3dd60582e7ef1ffad75832ef8fcc188a594d17a3cfafde1de0a7b5a01b83"
+    },
+    {
+      "path": "20261124T000024Z-8d4e517906e4/workspace/README.md",
+      "origin": "runs/integration/20261124T000024Z-8d4e517906e4/workspace/README.md",
+      "bytes": 2591,
+      "sha256": "bc917e34891cd72dff317d2419ed495f372f5cde94d465847bc5e5380877f901"
+    },
+    {
+      "path": "20261124T000024Z-8d4e517906e4/workspace/requirements.txt",
+      "origin": "runs/integration/20261124T000024Z-8d4e517906e4/workspace/requirements.txt",
+      "bytes": 36,
+      "sha256": "a6df58f0ddb1bd7ab817e9f415203c9c783b8645f165a270f6c1ba6269b532e7"
+    },
+    {
+      "path": "20261124T000024Z-8d4e517906e4/posthoc_dev_diagnostic/pytest-output.txt",
+      "origin": "post-hoc-audit/20261124T000024Z-8d4e517906e4/pytest-output.txt",
+      "bytes": 2385,
+      "sha256": "24b4e36bc4563927d0f57cdf86b11988882ebe2fb4f1d1f6dadb3c952c0e86c9"
+    },
+    {
+      "path": "20261124T000024Z-8d4e517906e4/posthoc_dev_diagnostic/pytest.xml",
+      "origin": "post-hoc-audit/20261124T000024Z-8d4e517906e4/pytest.xml",
+      "bytes": 2681,
+      "sha256": "a819dd1a995e69de5bc2274f8c0cc14271a512d4be6a45936aef2e71f94d8590"
+    },
+    {
+      "path": "20261124T000024Z-8d4e517906e4/posthoc_dev_diagnostic/summary.json",
+      "origin": "post-hoc-audit/20261124T000024Z-8d4e517906e4/summary.json",
+      "bytes": 233,
+      "sha256": "0ace06e8ea16abd1c4cb7cc76220cfae47b7e76d2cdf86c6492f526a81732c79"
+    },
+    {
+      "path": "20261124T000111Z-a4fe8890ebec/log.json",
+      "origin": "runs/integration/20261124T000111Z-a4fe8890ebec/log.json",
+      "bytes": 2403,
+      "sha256": "5adadc237160d65e061c4b3e77188dfbb1a3b28ea533c78f07f7480088484369"
+    },
+    {
+      "path": "20261124T000111Z-a4fe8890ebec/input.md",
+      "origin": "runs/integration/20261124T000111Z-a4fe8890ebec/input.md",
+      "bytes": 926,
+      "sha256": "b8038b45e5c51d3a0e763f9d0befcba4944b334f39018933bb5ff271556e9035"
+    },
+    {
+      "path": "20261124T000111Z-a4fe8890ebec/changes.diff",
+      "origin": "runs/integration/20261124T000111Z-a4fe8890ebec/changes.diff",
+      "bytes": 2451,
+      "sha256": "df1768bc523658b4e3058c2117b8d8f108f616ec865b72f9e695db00fc50ac52"
+    },
+    {
+      "path": "20261124T000111Z-a4fe8890ebec/agent-0.json",
+      "origin": "runs/integration/20261124T000111Z-a4fe8890ebec/agent-0.json",
+      "bytes": 209652,
+      "sha256": "8bd75643eb24ffaa84df1553b6a98d77f301386a6c0091c74ae34bfb471e4ddf"
+    },
+    {
+      "path": "20261124T000111Z-a4fe8890ebec/agent-0.txt",
+      "origin": "runs/integration/20261124T000111Z-a4fe8890ebec/agent-0.txt",
+      "bytes": 259,
+      "sha256": "da09dd09909260f892ef540474bae6ad9c037344fd5e6260ec45ec242fc12e05"
+    },
+    {
+      "path": "20261124T000111Z-a4fe8890ebec/checks-0.txt",
+      "origin": "runs/integration/20261124T000111Z-a4fe8890ebec/checks-0.txt",
+      "bytes": 646,
+      "sha256": "aad2a53b1ee8bf235b114a8b60df05b5a17f0190fc27f618897576cbd763209e"
+    },
+    {
+      "path": "20261124T000111Z-a4fe8890ebec/workspace/checks/dev/test_channels.py",
+      "origin": "runs/integration/20261124T000111Z-a4fe8890ebec/workspace/checks/dev/test_channels.py",
+      "bytes": 3326,
+      "sha256": "d442ee8743703c9baefb5d0757903144bb176f24d5cd3cc2e9e138f90302eb27"
+    },
+    {
+      "path": "20261124T000111Z-a4fe8890ebec/workspace/checks/dev/test_messages.py",
+      "origin": "runs/integration/20261124T000111Z-a4fe8890ebec/workspace/checks/dev/test_messages.py",
+      "bytes": 4255,
+      "sha256": "4547dc23ebf514e510730db9ab9c13f570aa5c57f810eae02530fcab6df8bd7f"
+    },
+    {
+      "path": "20261124T000111Z-a4fe8890ebec/workspace/db.py",
+      "origin": "runs/integration/20261124T000111Z-a4fe8890ebec/workspace/db.py",
+      "bytes": 971,
+      "sha256": "840f89da461909f1bb267e7ef784597a81d7913c6d581c785563ad685de325eb"
+    },
+    {
+      "path": "20261124T000111Z-a4fe8890ebec/workspace/main.py",
+      "origin": "runs/integration/20261124T000111Z-a4fe8890ebec/workspace/main.py",
+      "bytes": 2279,
+      "sha256": "1aebe7ed553fb4de529bf8394260a54aefc4092e36c6554c55c670a74a2d1896"
+    },
+    {
+      "path": "20261124T000111Z-a4fe8890ebec/workspace/README.md",
+      "origin": "runs/integration/20261124T000111Z-a4fe8890ebec/workspace/README.md",
+      "bytes": 2591,
+      "sha256": "bc917e34891cd72dff317d2419ed495f372f5cde94d465847bc5e5380877f901"
+    },
+    {
+      "path": "20261124T000111Z-a4fe8890ebec/workspace/requirements.txt",
+      "origin": "runs/integration/20261124T000111Z-a4fe8890ebec/workspace/requirements.txt",
+      "bytes": 36,
+      "sha256": "a6df58f0ddb1bd7ab817e9f415203c9c783b8645f165a270f6c1ba6269b532e7"
+    },
+    {
+      "path": "20261123T235610Z-2f00ee5a6f14/log.json",
+      "origin": "runs/integration/20261123T235610Z-2f00ee5a6f14/log.json",
+      "bytes": 2026,
+      "sha256": "f0279c4f63c7462e4ce5d23ff6dea6dfe026f297b8fc12c0758fecba0df11892"
+    },
+    {
+      "path": "20261123T235610Z-2f00ee5a6f14/input.md",
+      "origin": "runs/integration/20261123T235610Z-2f00ee5a6f14/input.md",
+      "bytes": 373,
+      "sha256": "7aadd139ca78ebce2230ca19fb07a8a5dcdee5b1faca6eae34a26ba237fad37a"
+    },
+    {
+      "path": "20261123T235610Z-2f00ee5a6f14/changes.diff",
+      "origin": "runs/integration/20261123T235610Z-2f00ee5a6f14/changes.diff",
+      "bytes": 2019,
+      "sha256": "f97cb8a333de2351fa5d49515feb1df8a74a13585f9cda1344a0e6b4b660f643"
+    },
+    {
+      "path": "20261123T235610Z-2f00ee5a6f14/agent-0.json",
+      "origin": "runs/integration/20261123T235610Z-2f00ee5a6f14/agent-0.json",
+      "bytes": 232043,
+      "sha256": "607ab3b3cfc890786bb59819a91f1501f80d3efd1a1afe638764fcf62a6415e9"
+    },
+    {
+      "path": "20261123T235610Z-2f00ee5a6f14/agent-0.txt",
+      "origin": "runs/integration/20261123T235610Z-2f00ee5a6f14/agent-0.txt",
+      "bytes": 259,
+      "sha256": "da09dd09909260f892ef540474bae6ad9c037344fd5e6260ec45ec242fc12e05"
+    },
+    {
+      "path": "20261123T235610Z-2f00ee5a6f14/workspace/db.py",
+      "origin": "runs/integration/20261123T235610Z-2f00ee5a6f14/workspace/db.py",
+      "bytes": 971,
+      "sha256": "840f89da461909f1bb267e7ef784597a81d7913c6d581c785563ad685de325eb"
+    },
+    {
+      "path": "20261123T235610Z-2f00ee5a6f14/workspace/main.py",
+      "origin": "runs/integration/20261123T235610Z-2f00ee5a6f14/workspace/main.py",
+      "bytes": 2150,
+      "sha256": "007a4c448b7260eae9a37d165c0f45a774163ef39f2239e8246423b3e09a3427"
+    },
+    {
+      "path": "20261123T235610Z-2f00ee5a6f14/workspace/README.md",
+      "origin": "runs/integration/20261123T235610Z-2f00ee5a6f14/workspace/README.md",
+      "bytes": 2591,
+      "sha256": "bc917e34891cd72dff317d2419ed495f372f5cde94d465847bc5e5380877f901"
+    },
+    {
+      "path": "20261123T235610Z-2f00ee5a6f14/workspace/requirements.txt",
+      "origin": "runs/integration/20261123T235610Z-2f00ee5a6f14/workspace/requirements.txt",
+      "bytes": 36,
+      "sha256": "a6df58f0ddb1bd7ab817e9f415203c9c783b8645f165a270f6c1ba6269b532e7"
+    },
+    {
+      "path": "20261123T235610Z-2f00ee5a6f14/posthoc_dev_diagnostic/pytest-output.txt",
+      "origin": "post-hoc-audit/20261123T235610Z-2f00ee5a6f14/pytest-output.txt",
+      "bytes": 5567,
+      "sha256": "eacfe1a27a1f79a1c9455d54540fdd7e0c1eada7e9c3a2af41efd983f469b14c"
+    },
+    {
+      "path": "20261123T235610Z-2f00ee5a6f14/posthoc_dev_diagnostic/pytest.xml",
+      "origin": "post-hoc-audit/20261123T235610Z-2f00ee5a6f14/pytest.xml",
+      "bytes": 6433,
+      "sha256": "064e7f111d7ba918f39950b98efe2696ed4a731c08ef68ba192239e581e939b6"
+    },
+    {
+      "path": "20261123T235610Z-2f00ee5a6f14/posthoc_dev_diagnostic/summary.json",
+      "origin": "post-hoc-audit/20261123T235610Z-2f00ee5a6f14/summary.json",
+      "bytes": 235,
+      "sha256": "3dd1af33772ced40470403680f160f9dce08e5475e33ea9ea5927e4aef8adc63"
+    },
+    {
+      "path": "20261124T000211Z-da41bbab15ee/log.json",
+      "origin": "runs/integration/20261124T000211Z-da41bbab15ee/log.json",
+      "bytes": 2396,
+      "sha256": "bfd6354f74be313d99ba1c68a12a957e9d56b2a30ca4e051123886abb46aadde"
+    },
+    {
+      "path": "20261124T000211Z-da41bbab15ee/input.md",
+      "origin": "runs/integration/20261124T000211Z-da41bbab15ee/input.md",
+      "bytes": 1344,
+      "sha256": "ad41616d25e6d6eba0f1ed685acc308d7c2bdc82f4887b7f04bf451cf279793c"
+    },
+    {
+      "path": "20261124T000211Z-da41bbab15ee/changes.diff",
+      "origin": "runs/integration/20261124T000211Z-da41bbab15ee/changes.diff",
+      "bytes": 2945,
+      "sha256": "228c22cb051295ab3ac37616fbfd1d83423ae4f8854caa4e29d1040d55c77d33"
+    },
+    {
+      "path": "20261124T000211Z-da41bbab15ee/agent-0.json",
+      "origin": "runs/integration/20261124T000211Z-da41bbab15ee/agent-0.json",
+      "bytes": 269109,
+      "sha256": "de81fb7cdeb9dc71f63aca1be2dfe52f45d8e8b61915d6ee18031b5ace94104e"
+    },
+    {
+      "path": "20261124T000211Z-da41bbab15ee/agent-0.txt",
+      "origin": "runs/integration/20261124T000211Z-da41bbab15ee/agent-0.txt",
+      "bytes": 259,
+      "sha256": "da09dd09909260f892ef540474bae6ad9c037344fd5e6260ec45ec242fc12e05"
+    },
+    {
+      "path": "20261124T000211Z-da41bbab15ee/checks-0.txt",
+      "origin": "runs/integration/20261124T000211Z-da41bbab15ee/checks-0.txt",
+      "bytes": 647,
+      "sha256": "6fa20331378e2394dbe03cbbdd1e7ca98baedfa7a4f8548816052fcdfc52c0c6"
+    },
+    {
+      "path": "20261124T000211Z-da41bbab15ee/workspace/checks/dev/test_channels.py",
+      "origin": "runs/integration/20261124T000211Z-da41bbab15ee/workspace/checks/dev/test_channels.py",
+      "bytes": 3326,
+      "sha256": "d442ee8743703c9baefb5d0757903144bb176f24d5cd3cc2e9e138f90302eb27"
+    },
+    {
+      "path": "20261124T000211Z-da41bbab15ee/workspace/checks/dev/test_messages.py",
+      "origin": "runs/integration/20261124T000211Z-da41bbab15ee/workspace/checks/dev/test_messages.py",
+      "bytes": 4255,
+      "sha256": "4547dc23ebf514e510730db9ab9c13f570aa5c57f810eae02530fcab6df8bd7f"
+    },
+    {
+      "path": "20261124T000211Z-da41bbab15ee/workspace/db.py",
+      "origin": "runs/integration/20261124T000211Z-da41bbab15ee/workspace/db.py",
+      "bytes": 971,
+      "sha256": "840f89da461909f1bb267e7ef784597a81d7913c6d581c785563ad685de325eb"
+    },
+    {
+      "path": "20261124T000211Z-da41bbab15ee/workspace/main.py",
+      "origin": "runs/integration/20261124T000211Z-da41bbab15ee/workspace/main.py",
+      "bytes": 2946,
+      "sha256": "121555cf72c1a663a2d8d5354c2b3025f7defeb4f217b79f74b40ffedbb6d081"
+    },
+    {
+      "path": "20261124T000211Z-da41bbab15ee/workspace/README.md",
+      "origin": "runs/integration/20261124T000211Z-da41bbab15ee/workspace/README.md",
+      "bytes": 2591,
+      "sha256": "bc917e34891cd72dff317d2419ed495f372f5cde94d465847bc5e5380877f901"
+    },
+    {
+      "path": "20261124T000211Z-da41bbab15ee/workspace/requirements.txt",
+      "origin": "runs/integration/20261124T000211Z-da41bbab15ee/workspace/requirements.txt",
+      "bytes": 36,
+      "sha256": "a6df58f0ddb1bd7ab817e9f415203c9c783b8645f165a270f6c1ba6269b532e7"
+    }
+  ]
+}
