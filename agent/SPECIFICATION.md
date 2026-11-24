@@ -51,9 +51,20 @@ Execute the task through mini-SWE-agent's core Python API.
 
 - **Inputs** include the task, trajectory path, and remaining estimated cost and model-call budgets for this session.
 - **Behavior** includes loading the bundled `mini.yaml`, creating the model, execution environment, and `DefaultAgent`, applying limits, and calling `agent.run(task)`. Mini saves the trajectory.
+- **Windows execution** replaces the bundled Bash examples with cmd.exe examples. A shared `WindowsEnvironment` passes standalone multiline `python -c` scripts directly to the active Python interpreter. Unsupported multiline shell commands return a clear error before execution. Baseline and Structured use the same environment and guidance. Logs record `execution_prompt_version: windows-cmd-v2` and `execution_environment_version: windows-python-multiline-v1`.
 - **Return value** is `0` for the `Submitted` status and `1` for other completion statuses. Execution exceptions propagate to the child process and Runner.
 
 The final `if __name__ == "__main__"` block reads command-line arguments and selects interactive execution or the worker.
+
+## Windows execution helpers
+
+`windows_env.py` adapts the installed Mini environment without changing its agent loop or budgets. It is used by the unattended worker on Windows; single-line shell commands keep Mini's existing behavior. This adapter does not provide a filesystem or network sandbox.
+
+| Function | Purpose |
+| --- | --- |
+| `python_command(command)` | Parse a standalone Windows `python -c` command using Windows argument rules. Return executable arguments for the active interpreter, or `None` for unsupported command forms. |
+| `run_python(arguments, cwd, env, timeout)` | Execute Python without a shell, capture its real output and exit code, and stop its process tree on timeout. |
+| `WindowsEnvironment.execute(action, cwd, timeout)` | Delegate ordinary single-line commands to Mini, execute supported multiline Python directly, and reject other multiline commands before they can partly execute. Preserve Mini's submission detection. |
 
 ## Functions in run.py
 

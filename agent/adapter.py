@@ -11,6 +11,58 @@ from pathlib import Path
 
 MODEL = "bedrock/converse/minimax.minimax-m2.5"
 
+WINDOWS_SYSTEM_GUIDANCE = """
+The tool named bash runs Windows cmd.exe on this machine. Use cmd.exe syntax.
+Do not use Bash heredocs, ls, cat, or sed. Prefer one-line Python commands.
+A standalone python -c command can contain multiline Python code; the adapter
+passes that code directly to Python. Other multiline shell commands are rejected.
+Keep source files in place while preparing edits, then verify the written file.
+"""
+
+WINDOWS_COMMAND_EXAMPLES = r"""
+
+## Windows command examples
+
+The tool is named bash, but its command is executed by Windows cmd.exe.
+
+### List and read files
+
+```text
+dir
+type main.py
+```
+
+### Write a Python file
+
+This one-line example uses \n sequences as Python string escapes.
+
+```text
+python -c "from pathlib import Path; Path('example.py').write_text('def greet():\n    return 1\n', encoding='utf-8')"
+```
+
+A standalone Python command can also contain actual newlines inside its script.
+The adapter passes the script directly to Python. Do not append shell commands
+to a multiline Python command. Run any following command as a separate action.
+
+### Edit existing text
+
+```text
+python -c "from pathlib import Path; p=Path('example.py'); s=p.read_text(encoding='utf-8'); p.write_text(s.replace('old_value', 'new_value'), encoding='utf-8')"
+```
+
+### Check Python syntax and submit
+
+```text
+python -m py_compile example.py
+```
+
+When the task is complete, issue only this command:
+
+```text
+echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT
+```
+"""
+
 
 def run_process(
     command: list[str],
@@ -125,8 +177,29 @@ def run_worker(task: str, trajectory: Path, cost_limit: float, max_calls: int) -
 
     # Load Mini's bundled prompts and apply the current run's limits.
     config = get_config_from_spec(builtin_config_dir / "mini.yaml")
+    if os.name == "nt":
+        # Apply the same execution guidance to Baseline and Structured sessions.
+        config["agent"]["system_template"] += WINDOWS_SYSTEM_GUIDANCE
+        template = config["agent"]["instance_template"]
+        template = template.replace(
+            "You can execute bash commands and edit files to implement the necessary changes.",
+            "The bash tool executes Windows cmd.exe commands. Edit files using Windows-compatible commands.",
+        ).replace(
+            "MY_ENV_VAR=MY_VALUE cd /path/to/working/dir && ...",
+            r"cd /d C:\path\to\workspace && ...",
+        )
+        config["agent"]["instance_template"] = (
+            template.split("\n## Useful command examples", 1)[0] + WINDOWS_COMMAND_EXAMPLES
+        )
     model = get_model(MODEL, config=config["model"])
-    environment = LocalEnvironment(**config["environment"])
+    if os.name == "nt":
+        if __package__:
+            from .windows_env import WindowsEnvironment
+        else:
+            from windows_env import WindowsEnvironment
+        environment = WindowsEnvironment(**config["environment"])
+    else:
+        environment = LocalEnvironment(**config["environment"])
     agent = DefaultAgent(
         model, environment,
         **(config["agent"] | {
