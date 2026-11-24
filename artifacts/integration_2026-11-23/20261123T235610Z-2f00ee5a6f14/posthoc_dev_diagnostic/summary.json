@@ -1,0 +1,10 @@
+{
+  "tests": 16,
+  "failures": 12,
+  "errors": 0,
+  "skipped": 0,
+  "passed": 4,
+  "run_id": "20261123T235610Z-2f00ee5a6f14",
+  "exit_code": 1,
+  "purpose": "post-hoc development-check diagnostic, not independent evaluation"
+}

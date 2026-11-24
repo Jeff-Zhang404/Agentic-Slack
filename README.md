@@ -24,8 +24,18 @@ A real Bedrock smoke test updated `toy.py` correctly and passed pytest on the fi
 
 ## Integration Checkpoint
 
-Both required tasks completed one Baseline and one Structured integration run using the same Windows execution configuration. Structured passed 9 channel checks and 16 message checks. Run IDs, timing, estimated costs, post-hoc development-check diagnostics, and remaining work are recorded in [the integration checkpoint](docs/INTEGRATION_2026-11-23.md). Independent evaluation is pending.
+Both required tasks completed one Baseline and one Structured integration run using the same Windows execution configuration. Structured passed 9 channel checks and 16 message checks. Run IDs, timing, estimated costs, post-hoc development-check diagnostics, and remaining work are recorded in [the integration checkpoint](progress_checks/2026-11-23_B_details.md). Independent evaluation is pending.
+
+## Repository Guide
+
+| Directory | Purpose |
+| --- | --- |
+| `agent/`, `starter_app/`, `specs/`, `checks/`, `tests/` | Runner code, Starter, task inputs, development checks, and infrastructure tests. |
+| [docs/](docs/) | Project overview, team roles, and checklists. |
+| [progress_checks/](progress_checks/README.md) | Dated team progress, integration details, and run inventories. Start with [B's 2026-11-23 summary (Chinese)](progress_checks/2026-11-23_B.md). |
+| [artifacts/](artifacts/README.md) | Selected generated candidates and original run evidence shared through GitHub. |
+| `runs/` | Ignored local working copies and temporary run output. |
 
 ## Next Steps
 
-Share candidate code and logs with the team, run independent evaluation, validate Runner repair after a real failed submission, and freeze the experiment plan before repeated benchmark runs.
+C can independently evaluate the four candidates in the [shared integration evidence](artifacts/integration_2026-11-23/README.md). B will validate Runner repair after a real failed submission. A/B/C will finalize boundary rules and the experiment plan before repeated benchmark runs.

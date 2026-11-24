@@ -1,0 +1,37 @@
+.FFFF....                                                                [100%]
+================================== FAILURES ===================================
+_____________________________ test_create_channel _____________________________
+checks\dev\test_channels.py:50: in test_create_channel
+    assert body["name"] == " general "
+E   AssertionError: assert 'general' == ' general '
+E     
+E     -  general 
+E     ? -       -
+E     + general
+____________ test_invalid_name_is_rejected_without_writes[missing] ____________
+checks\dev\test_channels.py:71: in test_invalid_name_is_rejected_without_writes
+    assert response.status_code == 400
+E   assert 422 == 400
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+_____________ test_invalid_name_is_rejected_without_writes[null] ______________
+checks\dev\test_channels.py:71: in test_invalid_name_is_rejected_without_writes
+    assert response.status_code == 400
+E   assert 422 == 400
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+__________ test_invalid_name_is_rejected_without_writes[non-string] ___________
+checks\dev\test_channels.py:71: in test_invalid_name_is_rejected_without_writes
+    assert response.status_code == 400
+E   assert 422 == 400
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\Desktop\Agentic-Slack\agent\.venv\Lib\site-packages\starlette\testclient.py:37
+  C:\Users\jeff8\Desktop\Agentic-Slack\agent\.venv\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED checks/dev/test_channels.py::test_create_channel - AssertionError: ass...
+FAILED checks/dev/test_channels.py::test_invalid_name_is_rejected_without_writes[missing]
+FAILED checks/dev/test_channels.py::test_invalid_name_is_rejected_without_writes[null]
+FAILED checks/dev/test_channels.py::test_invalid_name_is_rejected_without_writes[non-string]
+4 failed, 5 passed, 1 warning in 1.32s

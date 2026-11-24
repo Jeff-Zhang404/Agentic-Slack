@@ -1,0 +1,82 @@
+.FFFF.FFFFFFF..F                                                         [100%]
+================================== FAILURES ===================================
+____________________ test_post_message_in_existing_channel ____________________
+checks\dev\test_messages.py:53: in test_post_message_in_existing_channel
+    assert response.status_code == 201
+E   assert 200 == 201
+E    +  where 200 = <Response [200 OK]>.status_code
+___________ test_invalid_channel_id_is_rejected_without_writes[abc] ___________
+checks\dev\test_messages.py:71: in test_invalid_channel_id_is_rejected_without_writes
+    assert response.status_code == 400
+E   assert 422 == 400
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+____________ test_invalid_channel_id_is_rejected_without_writes[0] ____________
+checks\dev\test_messages.py:71: in test_invalid_channel_id_is_rejected_without_writes
+    assert response.status_code == 400
+E   assert 404 == 400
+E    +  where 404 = <Response [404 Not Found]>.status_code
+___________ test_invalid_channel_id_is_rejected_without_writes[-1] ____________
+checks\dev\test_messages.py:71: in test_invalid_channel_id_is_rejected_without_writes
+    assert response.status_code == 400
+E   assert 404 == 400
+E    +  where 404 = <Response [404 Not Found]>.status_code
+____ test_nonexistent_channel_takes_precedence_over_body[missing-content] _____
+checks\dev\test_messages.py:94: in test_nonexistent_channel_takes_precedence_over_body
+    assert response.status_code == 404
+E   assert 422 == 404
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+______ test_nonexistent_channel_takes_precedence_over_body[null-content] ______
+checks\dev\test_messages.py:94: in test_nonexistent_channel_takes_precedence_over_body
+    assert response.status_code == 404
+E   assert 422 == 404
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+_____ test_nonexistent_channel_takes_precedence_over_body[empty-content] ______
+checks\dev\test_messages.py:94: in test_nonexistent_channel_takes_precedence_over_body
+    assert response.status_code == 404
+E   assert 400 == 404
+E    +  where 400 = <Response [400 Bad Request]>.status_code
+_____ test_nonexistent_channel_takes_precedence_over_body[malformed-json] _____
+checks\dev\test_messages.py:94: in test_nonexistent_channel_takes_precedence_over_body
+    assert response.status_code == 404
+E   assert 422 == 404
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+__________ test_invalid_content_is_rejected_without_writes[missing] ___________
+checks\dev\test_messages.py:118: in test_invalid_content_is_rejected_without_writes
+    assert response.status_code == 400
+E   assert 422 == 400
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+____________ test_invalid_content_is_rejected_without_writes[null] ____________
+checks\dev\test_messages.py:118: in test_invalid_content_is_rejected_without_writes
+    assert response.status_code == 400
+E   assert 422 == 400
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+_________ test_invalid_content_is_rejected_without_writes[non-string] _________
+checks\dev\test_messages.py:118: in test_invalid_content_is_rejected_without_writes
+    assert response.status_code == 400
+E   assert 422 == 400
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+_______ test_invalid_content_is_rejected_without_writes[malformed-json] _______
+checks\dev\test_messages.py:118: in test_invalid_content_is_rejected_without_writes
+    assert response.status_code == 400
+E   assert 422 == 400
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\Desktop\Agentic-Slack\agent\.venv\Lib\site-packages\starlette\testclient.py:37
+  C:\Users\jeff8\Desktop\Agentic-Slack\agent\.venv\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED checks/dev/test_messages.py::test_post_message_in_existing_channel - a...
+FAILED checks/dev/test_messages.py::test_invalid_channel_id_is_rejected_without_writes[abc]
+FAILED checks/dev/test_messages.py::test_invalid_channel_id_is_rejected_without_writes[0]
+FAILED checks/dev/test_messages.py::test_invalid_channel_id_is_rejected_without_writes[-1]
+FAILED checks/dev/test_messages.py::test_nonexistent_channel_takes_precedence_over_body[missing-content]
+FAILED checks/dev/test_messages.py::test_nonexistent_channel_takes_precedence_over_body[null-content]
+FAILED checks/dev/test_messages.py::test_nonexistent_channel_takes_precedence_over_body[empty-content]
+FAILED checks/dev/test_messages.py::test_nonexistent_channel_takes_precedence_over_body[malformed-json]
+FAILED checks/dev/test_messages.py::test_invalid_content_is_rejected_without_writes[missing]
+FAILED checks/dev/test_messages.py::test_invalid_content_is_rejected_without_writes[null]
+FAILED checks/dev/test_messages.py::test_invalid_content_is_rejected_without_writes[non-string]
+FAILED checks/dev/test_messages.py::test_invalid_content_is_rejected_without_writes[malformed-json]
+12 failed, 4 passed, 1 warning in 1.69s

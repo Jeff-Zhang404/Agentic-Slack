@@ -1,0 +1,7 @@
+# Shared Experiment Artifacts
+
+Selected experiment evidence is committed here so teammates can inspect it through GitHub or `git pull`.
+
+- [2026-11-23 integration evidence](integration_2026-11-23/README.md): four candidate workspaces, execution logs, trajectories, development-check reports, and a checksum manifest.
+
+Local temporary runs remain under the ignored root `runs/` directory. Progress summaries belong in [progress_checks/](../progress_checks/README.md); project plans belong in [docs/](../docs/).
