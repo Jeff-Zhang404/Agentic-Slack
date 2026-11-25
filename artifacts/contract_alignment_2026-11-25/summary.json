@@ -1,0 +1,34 @@
+{
+  "purpose": "offline development-check validation and compatibility diagnostics; not independent evaluation",
+  "model_calls": 0,
+  "estimated_model_cost_usd": 0,
+  "results": [
+    {
+      "tests": 47,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 47,
+      "case": "reference",
+      "exit_code": 0
+    },
+    {
+      "tests": 15,
+      "failures": 6,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 9,
+      "case": "archived-create_channel",
+      "exit_code": 1
+    },
+    {
+      "tests": 32,
+      "failures": 4,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 28,
+      "case": "archived-post_message",
+      "exit_code": 1
+    }
+  ]
+}

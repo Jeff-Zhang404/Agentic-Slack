@@ -14,13 +14,13 @@ We use mini-SWE-agent (tested with v2.4.6) and MiniMax M2.5 through Amazon Bedro
 
 | Owner | Completed work and next step |
 | --- | --- |
-| A - [Specifications](specs/) | Prepared Baseline and Short/Detailed single-file inputs for both required tasks. Intent Sheet, final boundary rules, and the experiment plan remain pending. |
+| A - [Specifications](specs/) | Prepared Baseline and Short/Detailed inputs, an Intent Sheet, and an experiment plan. Final experiment conditions, repetition count, and independent evaluation remain to be finalized. |
 | B - [Agent and Runner](agent/SPECIFICATION.md) | Built the Bedrock adapter and Windows-compatible Runner for isolated runs, budgets, test feedback, and evidence capture. Verified both task workflows and a controlled model repair, then added batch execution and independent-score export tools. |
-| C - [Starter](starter_app/) and [development checks](checks/dev/) | Provided the FastAPI/SQLite Starter and 25 development checks. Independent grading tests and scores remain pending. |
+| C - [Starter](starter_app/) and [development checks](checks/dev/) | Provided the FastAPI/SQLite Starter; development checks now cover 47 cases after aligning them with the documented contract. Independent grading tests and scores remain pending. |
 
 ## Verified Milestones
 
-- **Integration:** Short Structured passed 9 channel checks and 16 message checks. Baseline diagnostics, costs, and run IDs are in the [integration record](progress_checks/2026-11-23_B_details.md).
+- **Integration:** Short Structured passed 9 channel checks and 16 message checks under the initial check version. Baseline diagnostics, costs, and run IDs are in the [integration record](progress_checks/2026-11-23_B_details.md).
 - **Repair:** A scripted fault triggered a real pytest failure and a live MiniMax repair, ending with 9 passing checks. This [controlled demonstration](artifacts/repair_demo_2026-11-24/README.md) is excluded from benchmark comparisons.
 - **Batch tools:** Fifteen offline checks passed for scheduling and score export. [Preview mode](agent/BATCH_RUNS.md) is the default; paid batch experiments have not started.
 
@@ -31,7 +31,7 @@ We use mini-SWE-agent (tested with v2.4.6) and MiniMax M2.5 through Amazon Bedro
 | [agent/](agent/SPECIFICATION.md) | Model adapter, Runner, repair demo, batch execution, and metrics export. |
 | `starter_app/`, `specs/`, `checks/`, `tests/` | Starting app, task inputs, development checks, and engineering tests. |
 | [docs/](docs/) | Project overview, team roles, and checklists. |
-| [progress_checks/](progress_checks/README.md) | Dated progress and metrics; latest: [B, 2026-11-24 (Chinese)](progress_checks/2026-11-24_B.md). |
+| [progress_checks/](progress_checks/README.md) | Dated progress and metrics; latest: [B, 2026-11-25 (Chinese)](progress_checks/2026-11-25_B.md). |
 | [artifacts/](artifacts/README.md) | Selected candidate code and original evidence shared through GitHub. |
 | `runs/` | Ignored local working copies and temporary outputs. |
 

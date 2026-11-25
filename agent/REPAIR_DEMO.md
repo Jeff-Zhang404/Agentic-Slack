@@ -6,7 +6,7 @@ This harness verifies real pytest failure feedback and a real model repair witho
 
 1. Copy the archived Structured Create Channel candidate into a temporary Starter.
 2. Introduce one declared fault: duplicate names return HTTP `400` instead of `409`.
-3. Submit this seed programmatically, without a model call. The original Runner executes the unchanged development checks and records a genuine failure.
+3. Submit this seed programmatically, without a model call. The original Runner executes the frozen development checks archived with that candidate and records a genuine failure. The task input also comes from the same archived run, so later contract changes do not alter this demonstration.
 4. With `--live`, the Runner sends its actual failure output and original task to MiniMax through the normal adapter. The model edits the same workspace, submits, and the Runner tests again, with at most two repair sessions.
 5. Save a proof record linking the initial failure, feedback message, changed implementation, final passing checks, and model usage.
 

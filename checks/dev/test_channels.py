@@ -98,3 +98,18 @@ def test_channel_names_are_case_sensitive(channel_api):
         sorted([*channels_before, (body["id"], "General")]),
         messages_before,
     )
+
+
+@pytest.mark.parametrize("raw_body", ["{", "[1]", '"general"', "42", "null", "true"])
+def test_invalid_json_body_is_rejected_without_writes(channel_api, raw_body):
+    """Reject malformed or non-object JSON before any database write."""
+    client, database = channel_api
+    seed_channel(database, "existing")
+    before = database_rows(database)
+
+    response = client.post(
+        "/channels", content=raw_body, headers={"Content-Type": "application/json"}
+    )
+
+    assert response.status_code == 400
+    assert database_rows(database) == before

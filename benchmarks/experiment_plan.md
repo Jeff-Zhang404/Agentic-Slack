@@ -7,7 +7,7 @@
 | Mode | Agent input | Development-test feedback | Outcome evaluation |
 |---|---|---|---|
 | **Baseline / Direct Prompt** | The corresponding `*_baseline.md` natural-language task prompt only | No **team-provided** development-check loop or injected pytest diagnostics; ordinary agent/tool feedback remains available | Same independent C evaluation suite |
-| **Structured Spec + Feedback** | The corresponding selected `*_concise_spec.md` (Short) **or** `*_detailed_spec.md` (Detailed) | Runner executes agreed development checks and returns failure diagnostics to the same agent, with up to **2 additional repair attempts** after the initial implementation | Same independent C evaluation suite |
+| **Structured Spec + Feedback** | The corresponding selected `*_short_single-file.md` (Short) **or** `*_detailed_single-file.md` (Detailed) | Runner executes agreed development checks and returns failure diagnostics to the same agent, with up to **2 additional repair attempts** after the initial implementation | Same independent C evaluation suite |
 
 The comparison changes **two factors together** (specification structure and explicit automated feedback). Results can support a claim about the **combined workflow**, not the causal contribution of the specification or feedback alone.
 
@@ -17,8 +17,8 @@ Required tasks:
 
 | Task | Baseline input | Short specification | Detailed specification | Development check |
 |---|---|---|---|---|
-| Create Channel | `specs/create_channel_baseline.md` | `specs/create_channel_short_single-file.md` | `specs/create_channel_detailed_single-file.md` | `python -m pytest checks/dev/test_channels.py` |
-| Post Message | `specs/post_message_baseline.md` | `specs/post_message_short_single-file.md` | `specs/post_message_detailed_single-file.md` | `python -m pytest checks/dev/test_messages.py` |
+| Create Channel | `specs/create_channel/create_channel_baseline.md` | `specs/create_channel/create_channel_short_single-file.md` | `specs/create_channel/create_channel_detailed_single-file.md` | `python -m pytest checks/dev/test_channels.py` |
+| Post Message | `specs/post_message/post_message_baseline.md` | `specs/post_message/post_message_short_single-file.md` | `specs/post_message/post_message_detailed_single-file.md` | `python -m pytest checks/dev/test_messages.py` |
 
 **Primary structured input - recommendation: Detailed Spec.** The research objective is intent-guided implementation, and Detailed adds explicit `Adds`, required functions, and invocation/control flow on top of the same behavioral rules. This best tests the proposed stronger developer control. **Short Spec** supplies required external rules while allowing the agent to choose the implementation structure; it can be evaluated as an **optional separate exploratory condition**.
 
@@ -58,7 +58,7 @@ Hold these fixed wherever possible:
 ### Metrics and definitions
 
 - **Functional correctness (primary):** `passed / total` from C's independent evaluation suite, plus **full-pass rate** (share of runs passing all evaluation tests). Keep the suite identical across conditions.
-- **Elapsed time:** Wall-clock seconds from agent-run start to final submission (including automated test-feedback/repair loops where applicable). Store `elapsed_sec`.
+- **Elapsed time:** Use the Runner's end-to-end `elapsed_sec`, from preparation through completion, including workspace copying, Agent execution, development-test feedback/repair where applicable, and final evidence saving. Keep this separate from HTTP request latency.
 - **Cost/usage:** Actual Bedrock billed or estimated USD cost, input/output tokens, and model calls if available. If unavailable, record `NA` rather than inventing estimates.
 - **Retries:** Number of automated repair attempts *after* the initial agent implementation. Initial attempt is not a retry; cap at 2 for the proposed structured loop if confirmed.
 - **Human intervention:** Number and type of manual changes, hints, or reruns; ideally zero within normal runs.
