@@ -1,0 +1,27 @@
+.......F.                                                                [100%]
+================================== FAILURES ===================================
+_______________ test_duplicate_name_is_rejected_without_writes ________________
+
+channel_api = (<starlette.testclient.TestClient object at 0x0000019D59A5BBD0>, WindowsPath('C:/Users/jeff8/AppData/Local/Temp/pytest-of-jeff8/pytest-26/test_duplicate_name_is_rejecte0/channels.sqlite3'))
+
+    def test_duplicate_name_is_rejected_without_writes(channel_api):
+        client, database = channel_api
+        seed_channel(database, "general")
+        before = database_rows(database)
+    
+        response = client.post("/channels", json={"name": "general"})
+    
+>       assert response.status_code == 409
+E       assert 400 == 409
+E        +  where 400 = <Response [400 Bad Request]>.status_code
+
+checks\dev\test_channels.py:82: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\agent\.venv\Lib\site-packages\starlette\testclient.py:37
+  C:\Users\jeff8\Desktop\Agentic-Slack\agent\.venv\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED checks/dev/test_channels.py::test_duplicate_name_is_rejected_without_writes
+1 failed, 8 passed, 1 warning in 1.05s

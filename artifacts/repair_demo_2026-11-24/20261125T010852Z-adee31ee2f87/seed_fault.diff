@@ -1,0 +1,11 @@
+--- before/main.py
++++ after/main.py
+@@ -49,7 +49,7 @@
+             ).fetchone()
+             
+             if existing is not None:
+-                raise HTTPException(status_code=409, detail="Duplicate name")
++                raise HTTPException(status_code=400, detail="Duplicate name")
+             
+             # Insert the new channel
+             cursor = connection.execute(

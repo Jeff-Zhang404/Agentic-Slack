@@ -1,2 +1,3 @@
 # Preserve original evidence bytes across Git checkouts on all platforms.
 integration_2026-11-23/** -text
+repair_demo_2026-11-24/** -text

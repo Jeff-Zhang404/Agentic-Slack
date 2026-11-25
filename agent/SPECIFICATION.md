@@ -137,3 +137,8 @@ Each run writes to `runs/<run_id>/`. Attempt numbering starts at `0`. Files are 
 `Submitted` records the Agent's completion signal. `dev_passed` records a successful development-test run. Independent evaluation supplies the final functional score.
 
 Execution uses local processes and a separate working copy. Operating-system file and network permissions are provided by the host environment.
+
+## Demonstration and experiment tools
+
+- [Controlled repair demonstration](REPAIR_DEMO.md): declared seed fault, actual pytest feedback, live model repair, and acceptance proof. Demo logs are excluded from benchmark data.
+- [Batch runs and metrics export](BATCH_RUNS.md): preview or execute repeated task conditions, then join independent scores by run ID. Includes function guides for `batch.py` and `summarize.py`.
