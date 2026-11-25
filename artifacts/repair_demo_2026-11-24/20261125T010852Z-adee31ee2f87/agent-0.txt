@@ -1,0 +1,1 @@
+Controlled faulty candidate submitted by the demo harness; no model generated this initial failure.

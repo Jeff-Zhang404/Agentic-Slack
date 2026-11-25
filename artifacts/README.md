@@ -4,4 +4,6 @@ Selected experiment evidence is committed here so teammates can inspect it throu
 
 - [2026-11-23 integration evidence](integration_2026-11-23/README.md): four candidate workspaces, execution logs, trajectories, development-check reports, and a checksum manifest.
 
+- [2026-11-24 controlled repair demo](repair_demo_2026-11-24/README.md): real test failure, live model repair, final passing checks, and proof; excluded from benchmark comparisons.
+
 Local temporary runs remain under the ignored root `runs/` directory. Progress summaries belong in [progress_checks/](../progress_checks/README.md); project plans belong in [docs/](../docs/).

@@ -1,0 +1,97 @@
+{
+  "purpose": "controlled repair demonstration, excluded from benchmark",
+  "run_id": "20261125T010852Z-adee31ee2f87",
+  "initial_submission_kind": "scripted_seed",
+  "repair_model": "bedrock/converse/minimax.minimax-m2.5",
+  "repair_verified": true,
+  "elapsed_sec": 24.32,
+  "model_calls": 6,
+  "estimated_cost_usd": 0.006623399999999999,
+  "files": [
+    {
+      "path": "20261125T010852Z-adee31ee2f87/agent-0.json",
+      "bytes": 388,
+      "sha256": "bb9893821c9f3e8295eda6494537738b1ba1b81637db0f1a5b9651c251220e9f"
+    },
+    {
+      "path": "20261125T010852Z-adee31ee2f87/agent-0.txt",
+      "bytes": 101,
+      "sha256": "9d225987f28ee2e42acc92e6914bf24a589ffe8b626199616ddb806884049e4e"
+    },
+    {
+      "path": "20261125T010852Z-adee31ee2f87/agent-1.json",
+      "bytes": 61819,
+      "sha256": "b42ebd36c0e1e2f3f0bf08645561b461c7270639879f7ddabc9b40987362eaf4"
+    },
+    {
+      "path": "20261125T010852Z-adee31ee2f87/agent-1.txt",
+      "bytes": 259,
+      "sha256": "da09dd09909260f892ef540474bae6ad9c037344fd5e6260ec45ec242fc12e05"
+    },
+    {
+      "path": "20261125T010852Z-adee31ee2f87/changes.diff",
+      "bytes": 404,
+      "sha256": "e97a0770e74e0dec0ebfe5ab098e42a6c8a645332fc78ec8cb9258006e4bb1c6"
+    },
+    {
+      "path": "20261125T010852Z-adee31ee2f87/checks-0.txt",
+      "bytes": 1657,
+      "sha256": "53dd985432463b88e8afa4f618af539f7f9d26669610d8d65bcd8374b982bf94"
+    },
+    {
+      "path": "20261125T010852Z-adee31ee2f87/checks-1.txt",
+      "bytes": 646,
+      "sha256": "4af305b69a4b703a9db44884c1730d9a6f9d30e46ceb94171febaae4355a7856"
+    },
+    {
+      "path": "20261125T010852Z-adee31ee2f87/input.md",
+      "bytes": 926,
+      "sha256": "b8038b45e5c51d3a0e763f9d0befcba4944b334f39018933bb5ff271556e9035"
+    },
+    {
+      "path": "20261125T010852Z-adee31ee2f87/log.json",
+      "bytes": 3212,
+      "sha256": "5af80a6f3e6efb4c2f851786bab0777436d97a43dd898e254707d414603d3ef0"
+    },
+    {
+      "path": "20261125T010852Z-adee31ee2f87/proof.json",
+      "bytes": 500,
+      "sha256": "6aa74f3bfee595c033095f45be27aa92037de7c8f52488f3b8bd0460552ea072"
+    },
+    {
+      "path": "20261125T010852Z-adee31ee2f87/seed_fault.diff",
+      "bytes": 404,
+      "sha256": "9c67c5fc6500e3aa7dbe51f06fb0a19ad3b82c1303acb3caf9df0d98dc0e0fec"
+    },
+    {
+      "path": "20261125T010852Z-adee31ee2f87/workspace/checks/dev/test_channels.py",
+      "bytes": 3326,
+      "sha256": "d442ee8743703c9baefb5d0757903144bb176f24d5cd3cc2e9e138f90302eb27"
+    },
+    {
+      "path": "20261125T010852Z-adee31ee2f87/workspace/checks/dev/test_messages.py",
+      "bytes": 4255,
+      "sha256": "4547dc23ebf514e510730db9ab9c13f570aa5c57f810eae02530fcab6df8bd7f"
+    },
+    {
+      "path": "20261125T010852Z-adee31ee2f87/workspace/db.py",
+      "bytes": 971,
+      "sha256": "840f89da461909f1bb267e7ef784597a81d7913c6d581c785563ad685de325eb"
+    },
+    {
+      "path": "20261125T010852Z-adee31ee2f87/workspace/main.py",
+      "bytes": 2279,
+      "sha256": "1aebe7ed553fb4de529bf8394260a54aefc4092e36c6554c55c670a74a2d1896"
+    },
+    {
+      "path": "20261125T010852Z-adee31ee2f87/workspace/README.md",
+      "bytes": 2591,
+      "sha256": "bc917e34891cd72dff317d2419ed495f372f5cde94d465847bc5e5380877f901"
+    },
+    {
+      "path": "20261125T010852Z-adee31ee2f87/workspace/requirements.txt",
+      "bytes": 36,
+      "sha256": "a6df58f0ddb1bd7ab817e9f415203c9c783b8645f165a270f6c1ba6269b532e7"
+    }
+  ]
+}

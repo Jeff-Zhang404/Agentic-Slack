@@ -1,0 +1,13 @@
+{
+  "trajectory_format": "controlled-seed-submission-not-a-model-trajectory",
+  "info": {
+    "exit_status": "Submitted",
+    "model_stats": {
+      "instance_cost": 0.0,
+      "api_calls": 0
+    },
+    "submission_kind": "scripted_seed"
+  },
+  "messages": [],
+  "note": "Controlled faulty candidate submitted by the demo harness; no model generated this initial failure."
+}

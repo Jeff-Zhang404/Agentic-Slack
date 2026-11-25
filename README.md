@@ -12,30 +12,29 @@ We use mini-SWE-agent (tested with v2.4.6) and MiniMax M2.5 through Amazon Bedro
 
 ## Current Progress
 
-| Component | Current implementation |
+| Owner | Completed work and next step |
 | --- | --- |
-| A's [specs](specs/) | Natural-language baselines and short/detailed single-file specifications for Create Channel and Post Message, including API behavior and error cases. |
-| B's [adapter.py](agent/adapter.py) | Starts mini-SWE-agent in interactive or unattended mode. A shared [Windows adapter](agent/windows_env.py) supports multiline Python commands. |
-| B's [run.py](agent/run.py) | Creates a workspace per run, supports Baseline/Structured modes, runs Structured development checks, feeds failures back for up to two repairs, and saves logs, trajectories, and code diffs. |
-| C's [starter_app](starter_app/) | FastAPI + SQLite starter with database schemas, a health endpoint, and placeholder APIs for Create Channel and Post Message. |
-| C's [development checks](checks/dev/) | 25 automated tests covering API behavior, input validation, database persistence, and error handling. Validated against reference implementations. |
+| A - [Specifications](specs/) | Prepared Baseline and Short/Detailed single-file inputs for both required tasks. Intent Sheet, final boundary rules, and the experiment plan remain pending. |
+| B - [Agent and Runner](agent/SPECIFICATION.md) | Built the Bedrock adapter and Windows-compatible Runner for isolated runs, budgets, test feedback, and evidence capture. Verified both task workflows and a controlled model repair, then added batch execution and independent-score export tools. |
+| C - [Starter](starter_app/) and [development checks](checks/dev/) | Provided the FastAPI/SQLite Starter and 25 development checks. Independent grading tests and scores remain pending. |
 
-A real Bedrock smoke test updated `toy.py` correctly and passed pytest on the first attempt. Function documentation is in [agent/SPECIFICATION.md](agent/SPECIFICATION.md).
+## Verified Milestones
 
-## Integration Checkpoint
-
-Both required tasks completed one Baseline and one Structured integration run using the same Windows execution configuration. Structured passed 9 channel checks and 16 message checks. Run IDs, timing, estimated costs, post-hoc development-check diagnostics, and remaining work are recorded in [the integration checkpoint](progress_checks/2026-11-23_B_details.md). Independent evaluation is pending.
+- **Integration:** Short Structured passed 9 channel checks and 16 message checks. Baseline diagnostics, costs, and run IDs are in the [integration record](progress_checks/2026-11-23_B_details.md).
+- **Repair:** A scripted fault triggered a real pytest failure and a live MiniMax repair, ending with 9 passing checks. This [controlled demonstration](artifacts/repair_demo_2026-11-24/README.md) is excluded from benchmark comparisons.
+- **Batch tools:** Fifteen offline checks passed for scheduling and score export. [Preview mode](agent/BATCH_RUNS.md) is the default; paid batch experiments have not started.
 
 ## Repository Guide
 
 | Directory | Purpose |
 | --- | --- |
-| `agent/`, `starter_app/`, `specs/`, `checks/`, `tests/` | Runner code, Starter, task inputs, development checks, and infrastructure tests. |
+| [agent/](agent/SPECIFICATION.md) | Model adapter, Runner, repair demo, batch execution, and metrics export. |
+| `starter_app/`, `specs/`, `checks/`, `tests/` | Starting app, task inputs, development checks, and engineering tests. |
 | [docs/](docs/) | Project overview, team roles, and checklists. |
-| [progress_checks/](progress_checks/README.md) | Dated team progress, integration details, and run inventories. Start with [B's 2026-11-23 summary (Chinese)](progress_checks/2026-11-23_B.md). |
-| [artifacts/](artifacts/README.md) | Selected generated candidates and original run evidence shared through GitHub. |
-| `runs/` | Ignored local working copies and temporary run output. |
+| [progress_checks/](progress_checks/README.md) | Dated progress and metrics; latest: [B, 2026-11-24 (Chinese)](progress_checks/2026-11-24_B.md). |
+| [artifacts/](artifacts/README.md) | Selected candidate code and original evidence shared through GitHub. |
+| `runs/` | Ignored local working copies and temporary outputs. |
 
 ## Next Steps
 
-C can independently evaluate the four candidates in the [shared integration evidence](artifacts/integration_2026-11-23/README.md). B will validate Runner repair after a real failed submission. A/B/C will finalize boundary rules and the experiment plan before repeated benchmark runs.
+A/C finalize boundary rules, selected Spec versions, and the evaluation protocol. B then runs repeated trials, C grades candidates independently, and A summarizes the results.
