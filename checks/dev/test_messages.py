@@ -62,11 +62,16 @@ def test_post_message_in_existing_channel(message_api):
 
 
 @pytest.mark.parametrize("channel_id", ["abc", "0", "-1"])
-def test_invalid_channel_id_is_rejected_without_writes(message_api, channel_id):
+@pytest.mark.parametrize("raw_body", ['{"content":"hello"}', "{", "[1]"])
+def test_invalid_channel_id_is_rejected_without_writes(message_api, channel_id, raw_body):
+    """Validate the URL ID before parsing any valid or invalid request body."""
     client, database = message_api
     before = database_rows(database)
 
-    response = client.post(f"/channels/{channel_id}/messages", json={"content": "hello"})
+    response = client.post(
+        f"/channels/{channel_id}/messages", content=raw_body,
+        headers={"Content-Type": "application/json"},
+    )
 
     assert response.status_code == 400
     assert database_rows(database) == before
@@ -83,6 +88,14 @@ def test_invalid_channel_id_is_rejected_without_writes(message_api, channel_id):
             {"content": "{", "headers": {"Content-Type": "application/json"}},
             id="malformed-json",
         ),
+        pytest.param({"json": [1]}, id="array-body"),
+        pytest.param({"json": "hello"}, id="string-body"),
+        pytest.param({"json": 42}, id="number-body"),
+        pytest.param(
+            {"content": "null", "headers": {"Content-Type": "application/json"}},
+            id="null-body",
+        ),
+        pytest.param({"json": True}, id="boolean-body"),
     ],
 )
 def test_nonexistent_channel_takes_precedence_over_body(message_api, request_body):
@@ -107,6 +120,14 @@ def test_nonexistent_channel_takes_precedence_over_body(message_api, request_bod
             {"content": "{", "headers": {"Content-Type": "application/json"}},
             id="malformed-json",
         ),
+        pytest.param({"json": [1]}, id="array-body"),
+        pytest.param({"json": "hello"}, id="string-body"),
+        pytest.param({"json": 42}, id="number-body"),
+        pytest.param(
+            {"content": "null", "headers": {"Content-Type": "application/json"}},
+            id="null-body",
+        ),
+        pytest.param({"json": True}, id="boolean-body"),
     ],
 )
 def test_invalid_content_is_rejected_without_writes(message_api, request_body):

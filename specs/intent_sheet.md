@@ -29,7 +29,7 @@ Allow a user to create a Slack-like channel with a user-provided name. Store the
 
 ### Checks
 
-- **Proposed development-test command:** `python -m pytest checks/dev/test_channels.py` .
+- **Proposed development-test command:** `python -m pytest checks/dev/test_channels.py`.
 - The checks should cover successful persistence/response, empty and whitespace-only names, duplicate names, distinct case, invalid JSON bodies, missing/`null`/wrong-type `name`, validation order, and no writes on rejected requests.
 
 ## Task B - Post Message
@@ -61,5 +61,5 @@ Allow a user to send messages to an existing Slack-like channel. Store the messa
 ### Checks
 
 - **Proposed development-test command:** `python -m pytest checks/dev/test_messages.py` 
-- The checks should cover successful persistence/response, missing/nonexistent/invalid channel IDs, empty/whitespace-only/missing/`null`/wrong-type content, validation order, and no writes on rejected requests..
+- The checks should cover successful persistence/response, missing/nonexistent/invalid channel IDs, empty/whitespace-only/missing/`null`/wrong-type content, validation order, and no writes on rejected requests.
 - To test content validation independently, must first ensure that the requested channel exists.

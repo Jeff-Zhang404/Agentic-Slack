@@ -1,0 +1,44 @@
+{
+  "files": [
+    {
+      "path": "reference/validation.xml",
+      "sha256": "4cb1390fbf514e89420985ec59ed843f4cf46e82a2fbe7ef5edbc078feda3a4f"
+    },
+    {
+      "path": "reference/validation-output.txt",
+      "sha256": "3d5169d22baba3b35b000f50013280cabfe347768eaafda6237fa0991b19c8c1"
+    },
+    {
+      "path": "archived-create_channel/validation.xml",
+      "sha256": "067ba8e4523df0cf4727008540fd6516350285bf610c05cd8001581c2e2a7b7e"
+    },
+    {
+      "path": "archived-create_channel/validation-output.txt",
+      "sha256": "7cf9bde54382745a2359af09d0a8f3b61b4f565bb82e9c3d2d74e635778cafd2"
+    },
+    {
+      "path": "archived-post_message/validation.xml",
+      "sha256": "afd87dd546dee99b482fd6e583ee141ab5b3cb26f99d16764f5bb483b8153f93"
+    },
+    {
+      "path": "archived-post_message/validation-output.txt",
+      "sha256": "e253a11ef4a608900cab42133c724e72f67cb51ed99f039e3b59bf834eed57c2"
+    },
+    {
+      "path": "checks/dev/test_channels.py",
+      "sha256": "d6c0d955252993428ce80139cf2ce155b4077e674ccbc8909ddc03bae5686f54"
+    },
+    {
+      "path": "checks/dev/test_messages.py",
+      "sha256": "09b5c3cae26cf29fff2b3f3a9fde5b295e5912db7756a33f2fd2cfc31b79c65f"
+    }
+  ],
+  "development_checks": {
+    "test_channels.py": "d6c0d955252993428ce80139cf2ce155b4077e674ccbc8909ddc03bae5686f54",
+    "test_messages.py": "09b5c3cae26cf29fff2b3f3a9fde5b295e5912db7756a33f2fd2cfc31b79c65f"
+  },
+  "archived_candidates": {
+    "create_channel": "20261124T000111Z-a4fe8890ebec",
+    "post_message": "20261124T000211Z-da41bbab15ee"
+  }
+}

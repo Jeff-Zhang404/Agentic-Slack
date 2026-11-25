@@ -137,6 +137,8 @@ def run_demo(args: argparse.Namespace) -> tuple[int, Path, dict]:
         log["run_kind"] = "controlled_repair_demo" if args.live else "repair_demo_preflight"
         log["benchmark_eligible"] = False
         log["initial_submission_kind"] = "scripted_seed"
+        log["demo_source_run_id"] = SEED_RUN
+        log["demo_input_and_checks"] = "frozen archived snapshot"
         log["demo_fault"] = "Duplicate channel names return 400 instead of 409"
         for index, attempt in enumerate(log.get("attempts", [])):
             attempt["agent_kind"] = "scripted_seed" if index == 0 else "live_model"
@@ -148,8 +150,8 @@ def run_demo(args: argparse.Namespace) -> tuple[int, Path, dict]:
         arguments = runner.parser().parse_args([
             "--task", "repair_demo_create_channel", "--mode", "structured",
             "--starter", str(seed),
-            "--input", str(repository / "specs/create_channel/create_channel_short_single-file.md"),
-            "--checks", str(repository / "checks/dev"), "--test-file", "test_channels.py",
+            "--input", str(source.parent / "input.md"),
+            "--checks", str(source / "checks/dev"), "--test-file", "test_channels.py",
             "--runs-dir", str(runs_dir), "--timeout", str(args.timeout),
             "--cost-limit", str(args.cost_limit), "--max-calls", str(args.max_calls),
             "--max-repairs", "2" if args.live else "0",

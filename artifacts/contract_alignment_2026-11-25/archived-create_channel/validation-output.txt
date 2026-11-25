@@ -1,0 +1,142 @@
+.........FFFFFF                                                          [100%]
+================================== FAILURES ===================================
+____________ test_invalid_json_body_is_rejected_without_writes[{] _____________
+
+channel_api = (<starlette.testclient.TestClient object at 0x000002A1CA01E030>, WindowsPath('C:/Users/jeff8/Documents/ChatGPT/CS 269-.../archived-create_channel/test-temp-ca223441896547b68a6f771cc091fec1/test_invalid_json_body_is_reje0/channels.sqlite3'))
+raw_body = '{'
+
+    @pytest.mark.parametrize("raw_body", ["{", "[1]", '"general"', "42", "null", "true"])
+    def test_invalid_json_body_is_rejected_without_writes(channel_api, raw_body):
+        """Reject malformed or non-object JSON before any database write."""
+        client, database = channel_api
+        seed_channel(database, "existing")
+        before = database_rows(database)
+    
+        response = client.post(
+            "/channels", content=raw_body, headers={"Content-Type": "application/json"}
+        )
+    
+>       assert response.status_code == 400
+E       assert 422 == 400
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+checks\dev\test_channels.py:114: AssertionError
+___________ test_invalid_json_body_is_rejected_without_writes[[1]] ____________
+
+channel_api = (<starlette.testclient.TestClient object at 0x000002A1C9CB79B0>, WindowsPath('C:/Users/jeff8/Documents/ChatGPT/CS 269-.../archived-create_channel/test-temp-ca223441896547b68a6f771cc091fec1/test_invalid_json_body_is_reje1/channels.sqlite3'))
+raw_body = '[1]'
+
+    @pytest.mark.parametrize("raw_body", ["{", "[1]", '"general"', "42", "null", "true"])
+    def test_invalid_json_body_is_rejected_without_writes(channel_api, raw_body):
+        """Reject malformed or non-object JSON before any database write."""
+        client, database = channel_api
+        seed_channel(database, "existing")
+        before = database_rows(database)
+    
+        response = client.post(
+            "/channels", content=raw_body, headers={"Content-Type": "application/json"}
+        )
+    
+>       assert response.status_code == 400
+E       assert 422 == 400
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+checks\dev\test_channels.py:114: AssertionError
+________ test_invalid_json_body_is_rejected_without_writes["general"] _________
+
+channel_api = (<starlette.testclient.TestClient object at 0x000002A1C9253CE0>, WindowsPath('C:/Users/jeff8/Documents/ChatGPT/CS 269-.../archived-create_channel/test-temp-ca223441896547b68a6f771cc091fec1/test_invalid_json_body_is_reje2/channels.sqlite3'))
+raw_body = '"general"'
+
+    @pytest.mark.parametrize("raw_body", ["{", "[1]", '"general"', "42", "null", "true"])
+    def test_invalid_json_body_is_rejected_without_writes(channel_api, raw_body):
+        """Reject malformed or non-object JSON before any database write."""
+        client, database = channel_api
+        seed_channel(database, "existing")
+        before = database_rows(database)
+    
+        response = client.post(
+            "/channels", content=raw_body, headers={"Content-Type": "application/json"}
+        )
+    
+>       assert response.status_code == 400
+E       assert 422 == 400
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+checks\dev\test_channels.py:114: AssertionError
+____________ test_invalid_json_body_is_rejected_without_writes[42] ____________
+
+channel_api = (<starlette.testclient.TestClient object at 0x000002A1C9CB6E00>, WindowsPath('C:/Users/jeff8/Documents/ChatGPT/CS 269-.../archived-create_channel/test-temp-ca223441896547b68a6f771cc091fec1/test_invalid_json_body_is_reje3/channels.sqlite3'))
+raw_body = '42'
+
+    @pytest.mark.parametrize("raw_body", ["{", "[1]", '"general"', "42", "null", "true"])
+    def test_invalid_json_body_is_rejected_without_writes(channel_api, raw_body):
+        """Reject malformed or non-object JSON before any database write."""
+        client, database = channel_api
+        seed_channel(database, "existing")
+        before = database_rows(database)
+    
+        response = client.post(
+            "/channels", content=raw_body, headers={"Content-Type": "application/json"}
+        )
+    
+>       assert response.status_code == 400
+E       assert 422 == 400
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+checks\dev\test_channels.py:114: AssertionError
+___________ test_invalid_json_body_is_rejected_without_writes[null] ___________
+
+channel_api = (<starlette.testclient.TestClient object at 0x000002A1CA01DF20>, WindowsPath('C:/Users/jeff8/Documents/ChatGPT/CS 269-.../archived-create_channel/test-temp-ca223441896547b68a6f771cc091fec1/test_invalid_json_body_is_reje4/channels.sqlite3'))
+raw_body = 'null'
+
+    @pytest.mark.parametrize("raw_body", ["{", "[1]", '"general"', "42", "null", "true"])
+    def test_invalid_json_body_is_rejected_without_writes(channel_api, raw_body):
+        """Reject malformed or non-object JSON before any database write."""
+        client, database = channel_api
+        seed_channel(database, "existing")
+        before = database_rows(database)
+    
+        response = client.post(
+            "/channels", content=raw_body, headers={"Content-Type": "application/json"}
+        )
+    
+>       assert response.status_code == 400
+E       assert 422 == 400
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+checks\dev\test_channels.py:114: AssertionError
+___________ test_invalid_json_body_is_rejected_without_writes[true] ___________
+
+channel_api = (<starlette.testclient.TestClient object at 0x000002A1CA01F570>, WindowsPath('C:/Users/jeff8/Documents/ChatGPT/CS 269-.../archived-create_channel/test-temp-ca223441896547b68a6f771cc091fec1/test_invalid_json_body_is_reje5/channels.sqlite3'))
+raw_body = 'true'
+
+    @pytest.mark.parametrize("raw_body", ["{", "[1]", '"general"', "42", "null", "true"])
+    def test_invalid_json_body_is_rejected_without_writes(channel_api, raw_body):
+        """Reject malformed or non-object JSON before any database write."""
+        client, database = channel_api
+        seed_channel(database, "existing")
+        before = database_rows(database)
+    
+        response = client.post(
+            "/channels", content=raw_body, headers={"Content-Type": "application/json"}
+        )
+    
+>       assert response.status_code == 400
+E       assert 422 == 400
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+checks\dev\test_channels.py:114: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\Desktop\Agentic-Slack\agent\.venv\Lib\site-packages\starlette\testclient.py:37
+  C:\Users\jeff8\Desktop\Agentic-Slack\agent\.venv\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED checks/dev/test_channels.py::test_invalid_json_body_is_rejected_without_writes[{]
+FAILED checks/dev/test_channels.py::test_invalid_json_body_is_rejected_without_writes[[1]]
+FAILED checks/dev/test_channels.py::test_invalid_json_body_is_rejected_without_writes["general"]
+FAILED checks/dev/test_channels.py::test_invalid_json_body_is_rejected_without_writes[42]
+FAILED checks/dev/test_channels.py::test_invalid_json_body_is_rejected_without_writes[null]
+FAILED checks/dev/test_channels.py::test_invalid_json_body_is_rejected_without_writes[true]
+6 failed, 9 passed, 1 warning in 1.94s
