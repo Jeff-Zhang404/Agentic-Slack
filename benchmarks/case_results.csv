@@ -1,0 +1,28 @@
+task,case,baseline_passed,baseline_scored,detailed_passed,detailed_scored
+create_channel,test_health,5,5,5,5
+create_channel,test_create_then_repeat,0,5,5,5
+create_channel,test_case_distinction,2,5,5,5
+create_channel,"test_rejection_preserves_state[{""label"":""new""}]",1,5,5,5
+create_channel,"test_rejection_preserves_state[{""name"":null}]",1,5,5,5
+create_channel,"test_rejection_preserves_state[{""name"":false}]",0,5,5,5
+create_channel,"test_rejection_preserves_state[{""name"":""""}]",5,5,5,5
+create_channel,"test_rejection_preserves_state[{""name"":"" \r\n ""}]",5,5,5,5
+create_channel,"test_rejection_preserves_state[{""name"":]",0,5,5,5
+create_channel,"test_rejection_preserves_state[[""Planning""]]",0,5,5,5
+create_channel,"test_rejection_preserves_state[""Planning""]",0,5,5,5
+post_message,test_health,4,4,5,5
+post_message,test_messages_stay_in_their_channels,0,4,5,5
+post_message,"test_validation_priority[no-id-{""content"":""valid""}-400]",1,4,5,5
+post_message,"test_validation_priority[-7-{""content"":-400]",0,4,5,5
+post_message,test_validation_priority[0-{}-400],0,4,5,5
+post_message,"test_validation_priority[4041-{""content"":""valid""}-404]",4,4,5,5
+post_message,"test_validation_priority[4041-{""content"":-404]",0,4,5,5
+post_message,test_validation_priority[4041-[true]-404],0,4,5,5
+post_message,"test_validation_priority[14-{""message"":""wrong field""}-400]",0,4,5,5
+post_message,"test_validation_priority[14-{""content"":null}-400]",0,4,5,5
+post_message,"test_validation_priority[14-{""content"":true}-400]",0,4,5,5
+post_message,"test_validation_priority[73-{""content"":""""}-400]",4,4,5,5
+post_message,"test_validation_priority[73-{""content"":"" \r\n ""}-400]",4,4,5,5
+post_message,"test_validation_priority[73-{""content"":-400]",0,4,5,5
+post_message,"test_validation_priority[73-[""text""]-400]",0,4,5,5
+post_message,"test_validation_priority[14-""text""-400]",0,4,5,5
