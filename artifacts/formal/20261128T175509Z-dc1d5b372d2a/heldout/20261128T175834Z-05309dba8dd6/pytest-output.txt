@@ -1,0 +1,65 @@
+.FFFFF..FFF                                                              [100%]
+================================== FAILURES ===================================
+___________________________ test_create_then_repeat ___________________________
+C:\Users\jeff8\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_create_channel.py:16: in test_create_then_repeat
+    assert response.status_code == 201
+E   assert 200 == 201
+E    +  where 200 = <Response [200 OK]>.status_code
+____________________________ test_case_distinction ____________________________
+C:\Users\jeff8\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_create_channel.py:29: in test_case_distinction
+    assert response.status_code == 201
+E   assert 200 == 201
+E    +  where 200 = <Response [200 OK]>.status_code
+_______________ test_rejection_preserves_state[{"label":"new"}] _______________
+C:\Users\jeff8\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_create_channel.py:42: in test_rejection_preserves_state
+    assert call("/channels", raw=raw).status_code == 400
+E   assert 422 == 400
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+E    +    where <Response [422 Unprocessable Entity]> = <function call.<locals>.send at 0x00000141E718A2A0>('/channels', raw=b'{"label":"new"}')
+________________ test_rejection_preserves_state[{"name":null}] ________________
+C:\Users\jeff8\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_create_channel.py:42: in test_rejection_preserves_state
+    assert call("/channels", raw=raw).status_code == 400
+E   assert 422 == 400
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+E    +    where <Response [422 Unprocessable Entity]> = <function call.<locals>.send at 0x00000141E71D4180>('/channels', raw=b'{"name":null}')
+_______________ test_rejection_preserves_state[{"name":false}] ________________
+C:\Users\jeff8\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_create_channel.py:42: in test_rejection_preserves_state
+    assert call("/channels", raw=raw).status_code == 400
+E   assert 422 == 400
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+E    +    where <Response [422 Unprocessable Entity]> = <function call.<locals>.send at 0x00000141E71D45E0>('/channels', raw=b'{"name":false}')
+__________________ test_rejection_preserves_state[{"name":] ___________________
+C:\Users\jeff8\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_create_channel.py:42: in test_rejection_preserves_state
+    assert call("/channels", raw=raw).status_code == 400
+E   assert 422 == 400
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+E    +    where <Response [422 Unprocessable Entity]> = <function call.<locals>.send at 0x00000141E71D65C0>('/channels', raw=b'{"name":')
+________________ test_rejection_preserves_state[["Planning"]] _________________
+C:\Users\jeff8\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_create_channel.py:42: in test_rejection_preserves_state
+    assert call("/channels", raw=raw).status_code == 400
+E   assert 422 == 400
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+E    +    where <Response [422 Unprocessable Entity]> = <function call.<locals>.send at 0x00000141E7209080>('/channels', raw=b'["Planning"]')
+_________________ test_rejection_preserves_state["Planning"] __________________
+C:\Users\jeff8\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_create_channel.py:42: in test_rejection_preserves_state
+    assert call("/channels", raw=raw).status_code == 400
+E   assert 422 == 400
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+E    +    where <Response [422 Unprocessable Entity]> = <function call.<locals>.send at 0x00000141E71D4CC0>('/channels', raw=b'"Planning"')
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\agent\.venv\Lib\site-packages\starlette\testclient.py:37
+  C:\Users\jeff8\Desktop\Agentic-Slack\agent\.venv\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: C:\Users\jeff8\Desktop\Agentic-Slack\artifacts\formal\tmpixj1g9z7\handoff\heldout\20261128T175834Z-05309dba8dd6\pytest.xml -
+=========================== short test summary info ===========================
+FAILED ..\..\..\..\..\..\..\..\..\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_create_channel.py::test_create_then_repeat
+FAILED ..\..\..\..\..\..\..\..\..\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_create_channel.py::test_case_distinction
+FAILED ..\..\..\..\..\..\..\..\..\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_create_channel.py::test_rejection_preserves_state[{"label":"new"}]
+FAILED ..\..\..\..\..\..\..\..\..\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_create_channel.py::test_rejection_preserves_state[{"name":null}]
+FAILED ..\..\..\..\..\..\..\..\..\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_create_channel.py::test_rejection_preserves_state[{"name":false}]
+FAILED ..\..\..\..\..\..\..\..\..\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_create_channel.py::test_rejection_preserves_state[{"name":]
+FAILED ..\..\..\..\..\..\..\..\..\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_create_channel.py::test_rejection_preserves_state[["Planning"]]
+FAILED ..\..\..\..\..\..\..\..\..\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_create_channel.py::test_rejection_preserves_state["Planning"]
+8 failed, 3 passed, 1 warning in 0.83s

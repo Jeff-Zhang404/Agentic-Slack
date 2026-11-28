@@ -1,0 +1,87 @@
+.F.FF.FFFFF..FFF                                                         [100%]
+================================== FAILURES ===================================
+____________________ test_messages_stay_in_their_channels _____________________
+C:\Users\jeff8\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_post_message.py:16: in test_messages_stay_in_their_channels
+    assert response.status_code == 201
+E   assert 200 == 201
+E    +  where 200 = <Response [200 OK]>.status_code
+________________ test_validation_priority[-7-{"content":-400] _________________
+C:\Users\jeff8\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_post_message.py:36: in test_validation_priority
+    assert call(f"/channels/{target}/messages", raw=raw).status_code == status
+E   assert 422 == 400
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+E    +    where <Response [422 Unprocessable Entity]> = <function call.<locals>.send at 0x000001EFF021AF20>('/channels/-7/messages', raw=b'{"content":')
+_____________________ test_validation_priority[0-{}-400] ______________________
+C:\Users\jeff8\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_post_message.py:36: in test_validation_priority
+    assert call(f"/channels/{target}/messages", raw=raw).status_code == status
+E   AssertionError: assert 422 == 400
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+E    +    where <Response [422 Unprocessable Entity]> = <function call.<locals>.send at 0x000001EFF026D1C0>('/channels/0/messages', raw=b'{}')
+_______________ test_validation_priority[4041-{"content":-404] ________________
+C:\Users\jeff8\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_post_message.py:36: in test_validation_priority
+    assert call(f"/channels/{target}/messages", raw=raw).status_code == status
+E   assert 422 == 404
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+E    +    where <Response [422 Unprocessable Entity]> = <function call.<locals>.send at 0x000001EFF026CFE0>('/channels/4041/messages', raw=b'{"content":')
+__________________ test_validation_priority[4041-[true]-404] __________________
+C:\Users\jeff8\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_post_message.py:36: in test_validation_priority
+    assert call(f"/channels/{target}/messages", raw=raw).status_code == status
+E   AssertionError: assert 422 == 404
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+E    +    where <Response [422 Unprocessable Entity]> = <function call.<locals>.send at 0x000001EFF026F7E0>('/channels/4041/messages', raw=b'[true]')
+_________ test_validation_priority[14-{"message":"wrong field"}-400] __________
+C:\Users\jeff8\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_post_message.py:36: in test_validation_priority
+    assert call(f"/channels/{target}/messages", raw=raw).status_code == status
+E   assert 422 == 400
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+E    +    where <Response [422 Unprocessable Entity]> = <function call.<locals>.send at 0x000001EFF01D3100>('/channels/14/messages', raw=b'{"message":"wrong field"}')
+______________ test_validation_priority[14-{"content":null}-400] ______________
+C:\Users\jeff8\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_post_message.py:36: in test_validation_priority
+    assert call(f"/channels/{target}/messages", raw=raw).status_code == status
+E   assert 422 == 400
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+E    +    where <Response [422 Unprocessable Entity]> = <function call.<locals>.send at 0x000001EFF026FF60>('/channels/14/messages', raw=b'{"content":null}')
+______________ test_validation_priority[14-{"content":true}-400] ______________
+C:\Users\jeff8\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_post_message.py:36: in test_validation_priority
+    assert call(f"/channels/{target}/messages", raw=raw).status_code == status
+E   assert 422 == 400
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+E    +    where <Response [422 Unprocessable Entity]> = <function call.<locals>.send at 0x000001EFF01D2520>('/channels/14/messages', raw=b'{"content":true}')
+________________ test_validation_priority[73-{"content":-400] _________________
+C:\Users\jeff8\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_post_message.py:36: in test_validation_priority
+    assert call(f"/channels/{target}/messages", raw=raw).status_code == status
+E   assert 422 == 400
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+E    +    where <Response [422 Unprocessable Entity]> = <function call.<locals>.send at 0x000001EFF02B7740>('/channels/73/messages', raw=b'{"content":')
+__________________ test_validation_priority[73-["text"]-400] __________________
+C:\Users\jeff8\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_post_message.py:36: in test_validation_priority
+    assert call(f"/channels/{target}/messages", raw=raw).status_code == status
+E   assert 422 == 400
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+E    +    where <Response [422 Unprocessable Entity]> = <function call.<locals>.send at 0x000001EFF02E4180>('/channels/73/messages', raw=b'["text"]')
+___________________ test_validation_priority[14-"text"-400] ___________________
+C:\Users\jeff8\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_post_message.py:36: in test_validation_priority
+    assert call(f"/channels/{target}/messages", raw=raw).status_code == status
+E   assert 422 == 400
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+E    +    where <Response [422 Unprocessable Entity]> = <function call.<locals>.send at 0x000001EFF02B63E0>('/channels/14/messages', raw=b'"text"')
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\agent\.venv\Lib\site-packages\starlette\testclient.py:37
+  C:\Users\jeff8\Desktop\Agentic-Slack\agent\.venv\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: C:\Users\jeff8\Desktop\Agentic-Slack\artifacts\formal\tmpixj1g9z7\handoff\heldout\20261128T180030Z-e307bb0f142d\pytest.xml -
+=========================== short test summary info ===========================
+FAILED ..\..\..\..\..\..\..\..\..\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_post_message.py::test_messages_stay_in_their_channels
+FAILED ..\..\..\..\..\..\..\..\..\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_post_message.py::test_validation_priority[-7-{"content":-400]
+FAILED ..\..\..\..\..\..\..\..\..\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_post_message.py::test_validation_priority[0-{}-400]
+FAILED ..\..\..\..\..\..\..\..\..\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_post_message.py::test_validation_priority[4041-{"content":-404]
+FAILED ..\..\..\..\..\..\..\..\..\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_post_message.py::test_validation_priority[4041-[true]-404]
+FAILED ..\..\..\..\..\..\..\..\..\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_post_message.py::test_validation_priority[14-{"message":"wrong field"}-400]
+FAILED ..\..\..\..\..\..\..\..\..\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_post_message.py::test_validation_priority[14-{"content":null}-400]
+FAILED ..\..\..\..\..\..\..\..\..\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_post_message.py::test_validation_priority[14-{"content":true}-400]
+FAILED ..\..\..\..\..\..\..\..\..\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_post_message.py::test_validation_priority[73-{"content":-400]
+FAILED ..\..\..\..\..\..\..\..\..\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_post_message.py::test_validation_priority[73-["text"]-400]
+FAILED ..\..\..\..\..\..\..\..\..\Documents\ChatGPT\CS 269-3\output\final-evaluation\evaluation\test_post_message.py::test_validation_priority[14-"text"-400]
+11 failed, 5 passed, 1 warning in 1.06s

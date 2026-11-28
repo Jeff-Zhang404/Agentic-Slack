@@ -9,3 +9,5 @@ Selected experiment evidence is committed here so teammates can inspect it throu
 - [2026-11-25 contract-check validation](contract_alignment_2026-11-25/README.md): revised development-test checks and legacy compatibility diagnostics; no model calls or independent scores.
 
 Local temporary runs remain under the ignored root `runs/` directory. Progress summaries belong in [progress_checks/](../progress_checks/README.md); project plans belong in [docs/](../docs/).
+
+- [2026-11-28 formal results](formal/20261128T175509Z-dc1d5b372d2a/RESULTS.md) summarize 20 runs and link to the scoring evidence.

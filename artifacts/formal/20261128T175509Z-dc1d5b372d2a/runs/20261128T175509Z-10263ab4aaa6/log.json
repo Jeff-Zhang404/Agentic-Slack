@@ -1,0 +1,49 @@
+{
+  "run_id": "20261128T175509Z-10263ab4aaa6",
+  "task": "post_message",
+  "mode": "baseline",
+  "started_at": "2026-11-28T17:55:09.887535+00:00",
+  "status": "submitted",
+  "agent": "mini-swe-agent",
+  "agent_version": "2.4.6",
+  "agent_class": "minisweagent.agents.default.DefaultAgent",
+  "configuration": "bundled mini.yaml with run limits; Windows command adaptation when applicable; no sampling overrides",
+  "execution_prompt_version": "windows-cmd-v2",
+  "execution_environment_version": "windows-python-multiline-v1",
+  "model": "bedrock/converse/minimax.minimax-m2.5",
+  "region": "us-east-2",
+  "python": "3.13.17 (tags/v3.13.17:64e080d, Oct 21 2026, 14:08:53) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "input_path": "C:\\Users\\jeff8\\Desktop\\Agentic-Slack\\specs\\post_message\\post_message_baseline.md",
+  "input_sha256": "c3e82b28b79d5bb13110711deba51d6be0ff0e476c453b1c7b5c19b64f0b7c72",
+  "budget": {
+    "timeout_sec": 600.0,
+    "test_timeout_sec": 60.0,
+    "estimated_cost_usd": 0.5,
+    "max_calls": 30,
+    "max_repairs": 0
+  },
+  "cost_accounting": "mini-SWE-agent estimate, checked between model calls; a final call may exceed the threshold",
+  "execution": "local subprocesses with copied files; no filesystem or network sandbox",
+  "repair_context": "fresh Agent session, same workspace and original input plus test feedback",
+  "human_interventions": 0,
+  "retries": 0,
+  "elapsed_sec": 47.577,
+  "estimated_cost_usd": 0.026676,
+  "model_calls": 13,
+  "attempts": [
+    {
+      "index": 0,
+      "status": "submitted",
+      "trajectory": "agent-0.json",
+      "stdout": "agent-0.txt",
+      "cost_accounting_complete": true,
+      "agent_exit_code": 0,
+      "agent_exit_status": "Submitted"
+    }
+  ],
+  "cost_accounting_complete": true,
+  "starter_sha256": "0cea92992305981971f3de2e44cb987d79c84ca1a76ea44ecba52da48c4c7cab",
+  "diff": "changes.diff",
+  "finished_at": "2026-11-28T17:55:57.465566+00:00"
+}

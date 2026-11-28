@@ -1,0 +1,13 @@
+{
+  "evaluation_id": "7048257a84f9dab434e1de964dbb6a919fcdc8c2bfb94c13dcb094b65ce19205",
+  "batch_id": "20261128T175509Z-dc1d5b372d2a",
+  "batch_status": "completed",
+  "planned": 20,
+  "recorded": 20,
+  "case_counts": {
+    "create_channel": 11,
+    "post_message": 16
+  },
+  "unrecorded_trials": [],
+  "source": "Team B fallback, held out from the agent"
+}
