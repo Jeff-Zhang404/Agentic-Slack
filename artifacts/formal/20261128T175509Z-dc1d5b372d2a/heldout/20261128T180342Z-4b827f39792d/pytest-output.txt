@@ -1,0 +1,15 @@
+...........                                                              [100%]
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\agent\.venv\Lib\site-packages\starlette\testclient.py:37
+  C:\Users\jeff8\Desktop\Agentic-Slack\agent\.venv\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+test_create_channel.py::test_create_then_repeat
+  C:\Users\jeff8\Desktop\Agentic-Slack\artifacts\formal\tmpixj1g9z7\handoff\heldout\20261128T180342Z-4b827f39792d\tmpuzkaqvbn\candidate\main.py:53: RuntimeWarning: coroutine 'Request.body' was never awaited
+    loop.close()
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: C:\Users\jeff8\Desktop\Agentic-Slack\artifacts\formal\tmpixj1g9z7\handoff\heldout\20261128T180342Z-4b827f39792d\pytest.xml -
+11 passed, 2 warnings in 0.63s

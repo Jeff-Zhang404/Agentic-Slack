@@ -1,0 +1,128 @@
+--- before/db.py
++++ after/db.py
+@@ -27,3 +27,20 @@
+             );
+             """
+         )
++
++
++def create_channel(database_path: str | Path, name: str) -> tuple[int, str] | None:
++    """Create a new channel with the given name. Returns (id, name) on success, None if name exists."""
++    with closing(connect(database_path)) as connection:
++        cursor = connection.cursor()
++        cursor.execute("INSERT INTO channels (name) VALUES (?)", (name,))
++        connection.commit()
++        return (cursor.lastrowid, name)
++
++
++def channel_exists(database_path: str | Path, name: str) -> bool:
++    """Check if a channel with the given name already exists."""
++    with closing(connect(database_path)) as connection:
++        cursor = connection.cursor()
++        cursor.execute("SELECT 1 FROM channels WHERE name = ?", (name,))
++        return cursor.fetchone() is not None
+--- before/main.py
++++ after/main.py
+@@ -5,9 +5,9 @@
+ from fastapi import FastAPI, HTTPException
+ 
+ if __package__:
+-    from .db import init_db
++    from .db import init_db, create_channel, channel_exists
+ else:
+-    from db import init_db
++    from db import init_db, create_channel, channel_exists
+ 
+ 
+ def create_app(database_path: str | Path | None = None) -> FastAPI:
+@@ -28,9 +28,20 @@
+     def health():
+         return {"status": "ok"}
+ 
+-    @app.post("/channels", status_code=501)
+-    def post_channel():
+-        raise HTTPException(status_code=501, detail="Not implemented")
++    @app.post("/channels", status_code=201)
++    def post_channel(request: dict):
++        name = request.get("name")
++        if name is None:
++            name = ""
++        elif not isinstance(name, str):
++            name = str(name)
++        name = name.strip()
++        if not name:
++            raise HTTPException(status_code=400, detail="Channel name cannot be empty")
++        if channel_exists(app.state.database_path, name):
++            raise HTTPException(status_code=409, detail="Channel already exists")
++        channel_id, channel_name = create_channel(app.state.database_path, name)
++        return {"id": channel_id, "name": channel_name}
+ 
+     @app.post("/channels/{id}/messages", status_code=501)
+     def post_message(id: str):
+--- before/test_channels.py
++++ after/test_channels.py
+@@ -0,0 +1,64 @@
++
++import pytest
++from fastapi.testclient import TestClient
++from main import create_app
++import tempfile
++import os
++
++# Test the channel creation endpoint
++def test_create_channel():
++    with tempfile.TemporaryDirectory() as tmpdir:
++        db_path = os.path.join(tmpdir, "test.sqlite3")
++        app = create_app(db_path)
++        with TestClient(app) as client:
++            # Test creating a valid channel
++            response = client.post("/channels", json={"name": "general"})
++            print(f"Create 'general': {response.status_code} - {response.json()}")
++            assert response.status_code == 201
++            assert response.json() == {"id": 1, "name": "general"}
++            
++            # Test creating a duplicate channel
++            response = client.post("/channels", json={"name": "general"})
++            print(f"Create duplicate 'general': {response.status_code} - {response.json()}")
++            assert response.status_code == 409
++            
++            # Test creating with empty name
++            response = client.post("/channels", json={"name": ""})
++            print(f"Create empty name: {response.status_code} - {response.json()}")
++            assert response.status_code == 400
++            
++            # Test creating with whitespace-only name
++            response = client.post("/channels", json={"name": "   "})
++            print(f"Create whitespace name: {response.status_code} - {response.json()}")
++            assert response.status_code == 400
++            
++            # Test creating another valid channel
++            response = client.post("/channels", json={"name": "random"})
++            print(f"Create 'random': {response.status_code} - {response.json()}")
++            assert response.status_code == 201
++            assert response.json() == {"id": 2, "name": "random"}
++
++            # Test creating channel without name key in request
++            response = client.post("/channels", json={})
++            print(f"Create without name: {response.status_code} - {response.json()}")
++            assert response.status_code == 400
++
++            # Test creating channel with None as name
++            response = client.post("/channels", json={"name": None})
++            print(f"Create with None name: {response.status_code} - {response.json()}")
++            assert response.status_code == 400
++
++            # Test creating channel with non-string name
++            response = client.post("/channels", json={"name": 123})
++            print(f"Create with int name: {response.status_code} - {response.json()}")
++
++            # Verify health endpoint still works
++            response = client.get("/health")
++            print(f"Health check: {response.status_code} - {response.json()}")
++            assert response.status_code == 200
++            assert response.json() == {"status": "ok"}
++
++            print("All tests passed!")
++
++if __name__ == "__main__":
++    test_create_channel()

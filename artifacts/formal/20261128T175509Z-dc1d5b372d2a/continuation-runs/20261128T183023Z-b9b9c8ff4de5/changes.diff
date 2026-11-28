@@ -1,0 +1,58 @@
+--- before/main.py
++++ after/main.py
+@@ -1,13 +1,14 @@
+-from contextlib import asynccontextmanager
++from contextlib import asynccontextmanager, closing
+ import os
+ from pathlib import Path
+ 
+ from fastapi import FastAPI, HTTPException
++from pydantic import BaseModel
+ 
+ if __package__:
+     from .db import init_db
+ else:
+-    from db import init_db
++    from db import init_db, connect
+ 
+ 
+ def create_app(database_path: str | Path | None = None) -> FastAPI:
+@@ -32,9 +33,35 @@
+     def post_channel():
+         raise HTTPException(status_code=501, detail="Not implemented")
+ 
+-    @app.post("/channels/{id}/messages", status_code=501)
+-    def post_message(id: str):
+-        raise HTTPException(status_code=501, detail="Not implemented")
++    class MessageCreate(BaseModel):
++        content: str
++
++    @app.post("/channels/{id}/messages")
++    def post_message(id: int, message: MessageCreate):
++        # Validate that the message is not empty
++        if not message.content or not message.content.strip():
++            raise HTTPException(status_code=400, detail="Message content cannot be empty")
++        
++        # Validate that the channel exists
++        with closing(connect(database_path)) as connection:
++            cursor = connection.execute(
++                "SELECT id FROM channels WHERE id = ?",
++                (id,)
++            )
++            channel = cursor.fetchone()
++            
++            if channel is None:
++                raise HTTPException(status_code=404, detail="Channel not found")
++            
++            # Insert the message
++            cursor = connection.execute(
++                "INSERT INTO messages (channel_id, content) VALUES (?, ?)",
++                (id, message.content)
++            )
++            connection.commit()
++            message_id = cursor.lastrowid
++        
++        return {"id": message_id, "channel_id": id, "content": message.content}
+ 
+     return app
+ 
