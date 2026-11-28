@@ -36,7 +36,7 @@ Hold these fixed wherever possible:
 | Starting repository | Same immutable Starter commit for every run of the same task and condition. Copy into a **fresh** workspace each run; never reuse changes from another run. |
 | Database | Use the same initial SQLite schema and fixture/reset policy in every matched run. Maintain `channels(id, name)` and `messages(id, channel_id, content)`. |
 | Task scope | Same endpoint(s), inputs, accepted behavior, and difficulty in compared runs. No hidden requirements exclusive to one mode. |
-| Repetition | Equal independent runs per task/mode. **Recommended target:** 5 runs per cell if budget allows; **actual count: Pending confirmation**. Record seed if available; if unavailable, mark `NA`. |
+| Repetition | Equal independent runs per task/mode. **actual count: 5**. Record seed if available; if unavailable, mark `NA`. |
 | Tool/runtime | Same Python/dependencies, network policy, AWS/Bedrock access, agent tooling, and environment settings; capture versions. |
 | Testing | Same independent, private evaluation suite from C across all matched modes. Never give the agent evaluation test files. |
 | Intervention | No manual correction during a run. Log any human intervention and whether it invalidates the run under the agreed protocol. |
@@ -49,11 +49,9 @@ Hold these fixed wherever possible:
 
 | Task | Baseline runs | Structured runs | Optional Short runs |
 |---|---:|---:|---:|
-| Create Channel | `N` | `N` | `N` if approved |
-| Post Message | `N` | `N` | `N` if approved |
+| Create Channel | `5` | `5` | `5` if approved |
+| Post Message | `5` | `5` | `5` if approved |
 | Message History (optional) | Only if approved | Only if approved | Only if approved |
-
-`N`: **Pending confirmation**; recommendation is `N = 5` per task/condition if resources permit. Decide the number **before** reading outcome results.
 
 ### Metrics and definitions
 
@@ -94,7 +92,7 @@ Classify every unsuccessful run using one primary reason, with optional notes:
 | `environment_error` | AWS/Bedrock availability, dependency setup, network outage, database initialization, or test infrastructure failed independently of the submitted code | Flag invalid if verified; rerun using the same configuration and a new linked `run_id` |
 | `manual_intervention` | A human materially modified code or prompts during the run | Mark and exclude from the no-intervention primary analysis unless the protocol expressly allows it |
 
-**Rerun rule (proposed, Pending confirmation):** Rerun only independently verified infrastructure/environment failures, not poor functional performance. Retain every original record, identify the rerun in logs, and report exclusions with reasons.
+**Rerun rule:** Rerun only independently verified infrastructure/environment failures, not poor functional performance. Retain every original record, identify the rerun in logs, and report exclusions with reasons.
 
 **Response time:** The API specification requires requests to complete within 5 seconds. C should check this separately from the coding agent's total run time.
 
