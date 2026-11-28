@@ -37,6 +37,18 @@ For Create Channel, Baseline passed 34.5% of the checks on average. For Post Mes
 
 Baseline got some ordinary cases right. For example, all scored Post Message Baseline candidates rejected empty messages and returned 404 for a missing channel with a valid body. The harder cases were about the exact API contract. Every Create Channel Baseline returned FastAPI's default 422 for a JSON array, where we wanted 400. The Detailed candidates followed the rule. This is an observed advantage for the Detailed workflow on two tasks with one model. Our design bundles the spec and development checks, and every Detailed attempt passed on its first development-test round. B's controlled demo shows what happens when a development check actually catches a failure.
 
+## Slide 4 · Future work on specification formats
+
+**On the slide**
+
+- Compare a concise checklist, a detailed API contract, and example-based scenarios.
+- Run each format with and without development-test feedback.
+- Compare held-out pass rate, model calls, and runtime under the same budgets.
+
+**Speaker notes**
+
+We already have Short and Detailed specs, and this benchmark used Detailed. A next experiment could include Short as a checklist and add an example-based version that expresses the same API requirements as Given–When–Then scenarios. For example, given a missing channel, when a request contains malformed JSON, then the API should still return 404. Hold the model, starting code, and held-out tests fixed. Test both feedback settings for every format so we can estimate the contribution of the spec and of the feedback separately.
+
 ## Review before presenting
 
 - Confirm the slide labels distinguish **full passes per attempt** from **mean held-out pass rate**.
