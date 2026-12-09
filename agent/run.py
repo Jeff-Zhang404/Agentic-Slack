@@ -62,6 +62,26 @@ def source_hash(files: dict[str, bytes]) -> str:
     return digest.hexdigest()
 
 
+def capture_candidate(run_dir: Path, workspace: Path, stage: str) -> dict:
+    """Write a new read-only archive of candidate source outside the workspace."""
+    from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+    # Exclude generated SQLite files and bytecode in addition to the Runner exclusions.
+    files = {name: data for name, data in snapshot(workspace).items()
+             if not name.endswith((".pyc", ".db", ".sqlite", ".sqlite3"))
+             and not any(marker in Path(name).name for marker in (".sqlite-", ".sqlite3-", ".db-"))}
+    directory = run_dir / "snapshots"
+    directory.mkdir(exist_ok=True)
+    path = directory / f"{stage}.zip"
+    with ZipFile(path, "x", compression=ZIP_DEFLATED) as archive:
+        for name, data in sorted(files.items()):
+            archive.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
+    path.chmod(0o444)
+    return {"stage": stage, "path": path.relative_to(run_dir).as_posix(),
+            "source_sha256": source_hash(files),
+            "archive_sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+
+
 def write_diff(before: dict[str, bytes], after: dict[str, bytes], output: Path) -> None:
     """Write before/after text differences to output.
 
@@ -123,6 +143,8 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--cost-limit", type=positive_number, default=0.50, help="Estimated USD across all Agent sessions")
     result.add_argument("--max-calls", type=positive_integer, default=30, help="Total model calls across all sessions")
     result.add_argument("--max-repairs", type=int, choices=[0, 1, 2], default=2)
+    result.add_argument("--capture-snapshots", action="store_true",
+                        help="Archive initial, repair, and final candidate sources")
     return result
 
 
@@ -206,6 +228,8 @@ def run(args: argparse.Namespace) -> tuple[int, Path]:
         "estimated_cost_usd": 0, "model_calls": 0, "attempts": [],
         "cost_accounting_complete": True,
     }
+    if args.capture_snapshots:
+        log["snapshots"] = []
     save_log(log_path, log)
     try:
         # Preserve the starter and record its contents for the final code diff.
@@ -250,6 +274,12 @@ def run(args: argparse.Namespace) -> tuple[int, Path]:
                 cost_limit=cost_left, max_calls=calls_left,
                 timeout=remaining, output=agent_output, region=log["region"],
             )
+            if args.capture_snapshots:
+                stage = "initial" if index == 0 else f"repair-{index}"
+                entry = capture_candidate(run_dir, workspace, stage)
+                entry.update(attempt=index, agent_exit_code=attempt["agent_exit_code"])
+                log["snapshots"].append(entry)
+                save_log(log_path, log)
             # Read the Agent's completion status and estimated resource usage.
             info = json.loads(trajectory.read_text(encoding="utf-8"))["info"]
             stats = info["model_stats"]
@@ -327,6 +357,14 @@ def run(args: argparse.Namespace) -> tuple[int, Path]:
         # Save final changes and status even after a timeout or execution error.
         try:
             if workspace.exists():
+                if args.capture_snapshots:
+                    try:
+                        entry = capture_candidate(run_dir, workspace, "final")
+                        entry["run_status"] = log["status"]
+                        log["snapshots"].append(entry)
+                    except (OSError, ValueError) as error:
+                        log["snapshot_error"] = f"{type(error).__name__}: {error}"
+                        log["status"] = "error"
                 write_diff(before, snapshot(workspace), run_dir / "changes.diff")
                 log["diff"] = "changes.diff"
         finally:

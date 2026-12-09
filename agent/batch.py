@@ -18,6 +18,8 @@ else:
 
 
 TEST_FILES = {"create_channel": "test_channels.py", "post_message": "test_messages.py"}
+INTEGRATED_TASK = "lifecycle"
+INTEGRATED_TEST = "test_lifecycle.py"
 INPUT_SUFFIXES = {"baseline": "baseline", "short": "short_single-file", "detailed": "detailed_single-file"}
 STOP_STATUSES = {"error", "agent_failed", "check_error", "checks_modified", "timeout", "interrupted"}
 
@@ -26,7 +28,7 @@ def parser() -> argparse.ArgumentParser:
     """Define task conditions, repeat counts, fixed per-run limits, and opt-in execution."""
     result = argparse.ArgumentParser(description=__doc__)
     result.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parent.parent)
-    result.add_argument("--tasks", nargs="+", choices=list(TEST_FILES), default=list(TEST_FILES))
+    result.add_argument("--tasks", nargs="+", choices=[*TEST_FILES, INTEGRATED_TASK], default=list(TEST_FILES))
     result.add_argument("--variants", nargs="+", choices=list(INPUT_SUFFIXES), default=["baseline", "short"])
     result.add_argument("--repeats", type=runner.positive_integer, default=3)
     result.add_argument("--order-seed", type=int, default=42, help="Shuffle run order, not model sampling")
@@ -54,16 +56,20 @@ def make_plan(args: argparse.Namespace) -> dict:
     repository = args.repo_root.resolve(strict=True)
     if len(args.tasks) != len(set(args.tasks)) or len(args.variants) != len(set(args.variants)):
         raise ValueError("Tasks and variants must not contain duplicates")
-    starter = repository / "starter_app"
-    checks = repository / "checks/dev"
+    integrated = INTEGRATED_TASK in args.tasks
+    if integrated and (args.tasks != [INTEGRATED_TASK] or set(args.variants) != {"baseline", "detailed"}):
+        raise ValueError("Use --tasks lifecycle --variants baseline detailed as a separate balanced batch")
+    starter = repository / ("starter_lifecycle" if integrated else "starter_app")
+    checks = repository / ("checks/integrated" if integrated else "checks/dev")
+    test_files = {INTEGRATED_TASK: INTEGRATED_TEST} if integrated else TEST_FILES
     if not starter.is_dir():
-        raise ValueError("Missing starter_app directory")
+        raise ValueError(f"Missing Starter directory: {starter.name}")
     conditions = []
     for task in args.tasks:
         for variant in args.variants:
             path = repository / "specs" / task / f"{task}_{INPUT_SUFFIXES[variant]}.md"
             fingerprint = text_hash(path)
-            if variant != "baseline" and not (checks / TEST_FILES[task]).is_file():
+            if variant != "baseline" and not (checks / test_files[task]).is_file():
                 raise ValueError(f"Missing development test for {task}")
             conditions.append({
                 "task": task, "variant": variant,
@@ -98,6 +104,7 @@ def make_plan(args: argparse.Namespace) -> dict:
             "structured_max_repairs": args.max_repairs, "baseline_max_repairs": 0,
         },
         "total_estimated_cost_limit_usd": args.total_cost_limit,
+        **({"capture_snapshots": True, "test_files": test_files} if integrated else {}),
     }
 
 
@@ -143,8 +150,11 @@ def execute_batch(args: argparse.Namespace, plan: dict) -> tuple[int, Path]:
                 "--test-timeout", str(args.test_timeout), "--cost-limit", str(args.cost_limit),
                 "--max-calls", str(args.max_calls), "--max-repairs", str(args.max_repairs),
             ]
+            if state.get("capture_snapshots"):
+                command.append("--capture-snapshots")
             if trial["mode"] == "structured":
-                command.extend(["--checks", state["checks"], "--test-file", TEST_FILES[trial["task"]]])
+                test_files = state.get("test_files", TEST_FILES)
+                command.extend(["--checks", state["checks"], "--test-file", test_files[trial["task"]]])
             trial["status"] = "running"
             runner.save_log(manifest, state)
             exit_code, log_path = runner.run(runner.parser().parse_args(command))
