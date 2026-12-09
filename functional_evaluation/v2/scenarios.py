@@ -42,6 +42,7 @@ def invalid_cases(prefix, path, field):
         ("missing", {"json": {}}, "No value is available to save."),
         ("null", {"content": f'{{"{field}":null}}'}, "A null value is not text."),
         ("number", {"json": {field: 73}}, "Numeric input must not silently become text."),
+        ("boolean", {"json": {field: False}}, "Boolean is not a name or message string."),
         ("blank", {"json": {field: " \t\n"}}, "Blank input carries no name or message."),
         ("non-object", {"json": []}, "A JSON array cannot supply the required field."),
         ("malformed", {"content": "{"}, "Invalid JSON cannot supply a valid operation."),
@@ -68,11 +69,24 @@ def shared(prefix, operation, rejection, after_restart):
 
 CC_DUP = step("duplicate", CHANNEL_PATH, json={"name": "Research"})
 PM_ABSENT = step("absent", MESSAGE_PATH, json={"content": "Unroutable message"})
+ROUTE_PROBES = {
+    "create_channel": case("CC-route", None, "Demonstrate availability with an ordinary name.",
+                           create("Route sample")),
+    "post_message": case("PM-route", None, "Demonstrate the exact message URI with its target present.",
+                          post("Route sample")),
+}
+
+
 CASES = {
     "create_channel": [
-        case("CC-create", "CC-01", "Create two distinguishable resources with fresh IDs.",
-             create("Field notes"), create("Ship room")),
+        case("CC-create", "CC-01", "Independently create and identify a fresh resource.",
+             create("Field notes")),
         case("CC-duplicate", "CC-02", "Reject an exact name already belonging to a channel.", CC_DUP),
+        case("CC-create-duplicate-recover", "CC-02",
+             "Reject the duplicate of a just-created channel, then create a different one.",
+             create("Project room"),
+             step("duplicate", CHANNEL_PATH, json={"name": "Project room"}),
+             create("Release room")),
         case("CC-empty", "CC-02", "Reject the empty name in the original task.",
              step("invalid", CHANNEL_PATH, json={"name": ""})),
         *invalid_cases("CC", CHANNEL_PATH, "name"),
@@ -80,7 +94,7 @@ CASES = {
     ],
     "post_message": [
         case("PM-post", "PM-01", "Check association across channels and exact decoded text.",
-             post(MESSAGE), post("Another channel", 62)),
+             post("Another channel", 62), post(MESSAGE)),
         case("PM-missing", "PM-02", "Hold the valid route path fixed while removing its target.",
              PM_ABSENT, fixture="missing-target"),
         case("PM-empty", "PM-02", "Reject the empty content in the original task.",
@@ -88,7 +102,7 @@ CASES = {
         *invalid_cases("PM", MESSAGE_PATH, "content"),
         case("PM-repeat", "PM-04", "Two intentional sends of the same text need distinct records.",
              post("Status update"), post("Status update")),
-        *shared("PM", post(MESSAGE, 62), PM_ABSENT, post("After restart", 62)),
+        *shared("PM", post("Stored message", 62), PM_ABSENT, post("After restart", 62)),
     ],
 }
 

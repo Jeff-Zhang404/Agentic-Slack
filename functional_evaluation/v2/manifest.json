@@ -1,5 +1,5 @@
 {
-  "version": "functional-v2-draft.1",
+  "version": "functional-v2-draft.2",
   "approval": "pending independent review; not frozen",
   "validation_command": "python -B -m functional_evaluation.v2.validate --check",
   "python": "3.13.5",
@@ -13,20 +13,20 @@
   },
   "evaluator_sha256": {
     "adapter.py": "aa40bdb68a1a23f6516680dde3cf250e47d36a7b6ca8ccb83b1662d0c1c9c27d",
-    "controls.py": "d2c82a76f56d2b3f0f62e8f03bf718fb3fb4eae5620f264d22379227a297f53f",
-    "oracle.py": "3edc1a8756dea02239735d60c34af2268cb6241287fb77e9343f89b842a6006c",
-    "scenarios.py": "0438aaa08202d0d2da001ab88baa2514f28d51798ec0232ead1529cffb5e1346",
-    "score.py": "c0be2e42af3480fbf4675ff4e0c2c53dd995932108f5114e8384ed1f15b3484d",
-    "worker.py": "9ac5662e7c8670a3b67010725171ba34d2b1434c460742aae4b479849a5384b0"
+    "controls.py": "4ce177fe987d36ce3674e06071b429a0eddfe9f6e0da6b57150f17c4e4f89a3b",
+    "oracle.py": "3bc87f06c82d3cebf824d255b2d2dbcdde569338dc9710d3af642b42889f16b1",
+    "scenarios.py": "ef9f3f599552a2e2a569db5de4d4809e74d25fd36c12c2827e8d5a10848158ab",
+    "score.py": "511ac18903d2bc05ef6abe0531c0b3ce36f74c56bed65e9a5d26a8071e3523ef",
+    "worker.py": "dea8a43b7c6a3a929eaaca2c11c45e064c560c7afed8cd050f097c695dd74c05"
   },
   "support_sha256": {
-    "functional_evaluation/evaluation_protocol.md": "2e07fcacff8c174366fe4ed226a510b96be012b734d2b38807e0f9626b8ee12e",
-    "functional_evaluation/metrics.md": "5ab37e6c0a3ac3d9bef6d812d0a3ee56b859de21051766129481f5a8ed647f77",
-    "functional_evaluation/requirements.md": "af52d59652cca4b6d5cea1bc81325c229eed0f21214e79bc55df3a260c2a6f3c",
-    "functional_evaluation/v2/controls.py": "d2c82a76f56d2b3f0f62e8f03bf718fb3fb4eae5620f264d22379227a297f53f",
+    "functional_evaluation/evaluation_protocol.md": "774ad838eeb4739b558e2f3889375465a1be5ace60ce4dd15f30c43216d34da1",
+    "functional_evaluation/metrics.md": "14aeb74b2f51c3a571d05a3d1179aee27c6665d7295247797adb328094eb9688",
+    "functional_evaluation/requirements.md": "b1bfb920fe51fe24ef0dbb9c271d34b7a23522f3eaa60b1493769b99d10b1fe3",
+    "functional_evaluation/v2/controls.py": "4ce177fe987d36ce3674e06071b429a0eddfe9f6e0da6b57150f17c4e4f89a3b",
     "functional_evaluation/v2/references/manual.py": "e03d7a4e3a132f7af1924ad9f9d14defcd12c83ea1508b430d12d94e0f0318ab",
-    "functional_evaluation/v2/references/models.py": "8acbf8ea2cdf4b044cb752758695d8b2ce0c0e98a21fb1727641e74c82d833be",
-    "functional_evaluation/v2/validate.py": "7de0881f41e292082fc97aff8d6dd4ad8bf9385339a187abf7f25192e57e80b2",
+    "functional_evaluation/v2/references/models.py": "f4951382c2be9a77b493c63ac9d8b8b09da102187de3f5f0319c2783ea90c3c8",
+    "functional_evaluation/v2/validate.py": "c656411a89eeac6bcf4d075f457ee6320dfc2fc37f34677289eab3ee48cc752d",
     "starter_app/db.py": "c14e341242ed21a7f8f426f30c3f0a298d7003cc5f3f36db0011e2c7f901e15b",
     "starter_app/main.py": "7c8054985f16eebda488ee3e4b69bdd01b4d4e0ee44ae3bb40b1f68b69705c66",
     "starter_app/requirements.txt": "bba14ae9162aa5d015b149673c00771b8b4e048a5938055e3d82a53992f4d39e"
@@ -54,10 +54,50 @@
       "absent": [
         400,
         404,
+        410,
         422
       ]
     },
-    "requires_positive_witness": true
+    "requires_positive_witness": true,
+    "route_probes": {
+      "create_channel": {
+        "id": "CC-route",
+        "requirement": null,
+        "reason": "Demonstrate availability with an ordinary name.",
+        "fixture": "standard",
+        "steps": [
+          {
+            "expect": "create",
+            "request": {
+              "method": "POST",
+              "url": "/channels",
+              "json": {
+                "name": "Route sample"
+              }
+            }
+          }
+        ]
+      },
+      "post_message": {
+        "id": "PM-route",
+        "requirement": null,
+        "reason": "Demonstrate the exact message URI with its target present.",
+        "fixture": "standard",
+        "steps": [
+          {
+            "expect": "post",
+            "request": {
+              "method": "POST",
+              "url": "/channels/17/messages",
+              "json": {
+                "content": "Route sample"
+              }
+            },
+            "channel": 17
+          }
+        ]
+      }
+    }
   },
   "timeouts": {
     "worker_message_seconds": 10,
@@ -106,7 +146,7 @@
         {
           "id": "CC-create",
           "requirement": "CC-01",
-          "reason": "Create two distinguishable resources with fresh IDs.",
+          "reason": "Independently create and identify a fresh resource.",
           "fixture": "standard",
           "steps": [
             {
@@ -116,16 +156,6 @@
                 "url": "/channels",
                 "json": {
                   "name": "Field notes"
-                }
-              }
-            },
-            {
-              "expect": "create",
-              "request": {
-                "method": "POST",
-                "url": "/channels",
-                "json": {
-                  "name": "Ship room"
                 }
               }
             }
@@ -144,6 +174,44 @@
                 "url": "/channels",
                 "json": {
                   "name": "Research"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "CC-create-duplicate-recover",
+          "requirement": "CC-02",
+          "reason": "Reject the duplicate of a just-created channel, then create a different one.",
+          "fixture": "standard",
+          "steps": [
+            {
+              "expect": "create",
+              "request": {
+                "method": "POST",
+                "url": "/channels",
+                "json": {
+                  "name": "Project room"
+                }
+              }
+            },
+            {
+              "expect": "duplicate",
+              "request": {
+                "method": "POST",
+                "url": "/channels",
+                "json": {
+                  "name": "Project room"
+                }
+              }
+            },
+            {
+              "expect": "create",
+              "request": {
+                "method": "POST",
+                "url": "/channels",
+                "json": {
+                  "name": "Release room"
                 }
               }
             }
@@ -221,6 +289,27 @@
                 },
                 "json": {
                   "name": 73
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "CC-invalid-boolean",
+          "requirement": "CC-03",
+          "reason": "Boolean is not a name or message string.",
+          "fixture": "standard",
+          "steps": [
+            {
+              "expect": "invalid",
+              "request": {
+                "method": "POST",
+                "url": "/channels",
+                "headers": {
+                  "Content-Type": "application/json"
+                },
+                "json": {
+                  "name": false
                 }
               }
             }
@@ -380,12 +469,14 @@
         ],
         "CC-02": [
           "CC-duplicate",
+          "CC-create-duplicate-recover",
           "CC-empty"
         ],
         "CC-03": [
           "CC-invalid-missing",
           "CC-invalid-null",
           "CC-invalid-number",
+          "CC-invalid-boolean",
           "CC-invalid-blank",
           "CC-invalid-non-object",
           "CC-invalid-malformed"
@@ -400,10 +491,12 @@
         "SYS-02": [
           "CC-create",
           "CC-duplicate",
+          "CC-create-duplicate-recover",
           "CC-empty",
           "CC-invalid-missing",
           "CC-invalid-null",
           "CC-invalid-number",
+          "CC-invalid-boolean",
           "CC-invalid-blank",
           "CC-invalid-non-object",
           "CC-invalid-malformed",
@@ -412,7 +505,7 @@
           "CC-restart"
         ]
       },
-      "mandatory_case_count": 12,
+      "mandatory_case_count": 14,
       "mandatory_requirement_count": 6
     },
     "post_message": {
@@ -427,23 +520,23 @@
               "expect": "post",
               "request": {
                 "method": "POST",
-                "url": "/channels/17/messages",
-                "json": {
-                  "content": "  Caf\u00e9 \u2615\nSecond  line\t "
-                }
-              },
-              "channel": 17
-            },
-            {
-              "expect": "post",
-              "request": {
-                "method": "POST",
                 "url": "/channels/62/messages",
                 "json": {
                   "content": "Another channel"
                 }
               },
               "channel": 62
+            },
+            {
+              "expect": "post",
+              "request": {
+                "method": "POST",
+                "url": "/channels/17/messages",
+                "json": {
+                  "content": "  Caf\u00e9 \u2615\nSecond  line\t "
+                }
+              },
+              "channel": 17
             }
           ]
         },
@@ -537,6 +630,27 @@
                 },
                 "json": {
                   "content": 73
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "PM-invalid-boolean",
+          "requirement": "PM-03",
+          "reason": "Boolean is not a name or message string.",
+          "fixture": "standard",
+          "steps": [
+            {
+              "expect": "invalid",
+              "request": {
+                "method": "POST",
+                "url": "/channels/17/messages",
+                "headers": {
+                  "Content-Type": "application/json"
+                },
+                "json": {
+                  "content": false
                 }
               }
             }
@@ -675,7 +789,7 @@
                 "method": "POST",
                 "url": "/channels/62/messages",
                 "json": {
-                  "content": "  Caf\u00e9 \u2615\nSecond  line\t "
+                  "content": "Stored message"
                 }
               },
               "channel": 62
@@ -694,7 +808,7 @@
                 "method": "POST",
                 "url": "/channels/62/messages",
                 "json": {
-                  "content": "  Caf\u00e9 \u2615\nSecond  line\t "
+                  "content": "Stored message"
                 }
               },
               "channel": 62
@@ -735,6 +849,7 @@
           "PM-invalid-missing",
           "PM-invalid-null",
           "PM-invalid-number",
+          "PM-invalid-boolean",
           "PM-invalid-blank",
           "PM-invalid-non-object",
           "PM-invalid-malformed"
@@ -756,6 +871,7 @@
           "PM-invalid-missing",
           "PM-invalid-null",
           "PM-invalid-number",
+          "PM-invalid-boolean",
           "PM-invalid-blank",
           "PM-invalid-non-object",
           "PM-invalid-malformed",
@@ -765,7 +881,7 @@
           "PM-restart"
         ]
       },
-      "mandatory_case_count": 13,
+      "mandatory_case_count": 14,
       "mandatory_requirement_count": 7
     }
   },
@@ -781,6 +897,20 @@
       "expected": {
         "create_channel": {
           "CC-create": "fail"
+        }
+      }
+    },
+    "pending_success": {
+      "replace": [
+        [
+          "@app.post(\"/channels\", status_code=201)",
+          "@app.post(\"/channels\", status_code=202)"
+        ]
+      ],
+      "expected": {
+        "create_channel": {
+          "CC-create": "fail",
+          "CC-duplicate": "blocked"
         }
       }
     },
@@ -807,6 +937,22 @@
       "expected": {
         "create_channel": {
           "CC-invalid-number": "fail"
+        }
+      }
+    },
+    "boolean_coercion": {
+      "replace": [
+        [
+          "    text = payload.get(key) if isinstance(payload, dict) else None",
+          "    text = payload.get(key) if isinstance(payload, dict) else None\n    if type(text) is bool:\n        text = str(text)"
+        ]
+      ],
+      "expected": {
+        "create_channel": {
+          "CC-invalid-boolean": "fail"
+        },
+        "post_message": {
+          "PM-invalid-boolean": "fail"
         }
       }
     },
@@ -846,7 +992,11 @@
       "expected": {
         "post_message": {
           "PM-post": "fail",
-          "PM-repeat": "pass"
+          "PM-repeat": "pass",
+          "PM-missing": "pass",
+          "PM-recover": "pass",
+          "PM-restart": "pass",
+          "PM-invalid-boolean": "pass"
         }
       }
     },
@@ -931,6 +1081,20 @@
         }
       }
     },
+    "missing_candidate_import": {
+      "replace": [
+        [
+          "from db import connect, init_db",
+          "from synthetic_absent_candidate_helper import connect, init_db"
+        ]
+      ],
+      "expected": {
+        "create_channel": {
+          "CC-create": "fail"
+        }
+      },
+      "outcome": "candidate_failure"
+    },
     "unusable_app": {
       "replace": [
         [
@@ -960,8 +1124,8 @@
           "rate": 1.0
         },
         "TCPR": {
-          "passed": 12,
-          "total": 12,
+          "passed": 14,
+          "total": 14,
           "rate": 1.0
         },
         "nonpassing_cases": {}
@@ -975,8 +1139,8 @@
           "rate": 1.0
         },
         "TCPR": {
-          "passed": 13,
-          "total": 13,
+          "passed": 14,
+          "total": 14,
           "rate": 1.0
         },
         "nonpassing_cases": {}
@@ -992,8 +1156,8 @@
           "rate": 1.0
         },
         "TCPR": {
-          "passed": 12,
-          "total": 12,
+          "passed": 14,
+          "total": 14,
           "rate": 1.0
         },
         "nonpassing_cases": {}
@@ -1007,8 +1171,8 @@
           "rate": 1.0
         },
         "TCPR": {
-          "passed": 13,
-          "total": 13,
+          "passed": 14,
+          "total": 14,
           "rate": 1.0
         },
         "nonpassing_cases": {}
@@ -1025,16 +1189,18 @@
         },
         "TCPR": {
           "passed": 1,
-          "total": 12,
-          "rate": 0.08333333333333333
+          "total": 14,
+          "rate": 0.07142857142857142
         },
         "nonpassing_cases": {
           "CC-create": "fail",
           "CC-duplicate": "fail",
+          "CC-create-duplicate-recover": "fail",
           "CC-empty": "fail",
           "CC-invalid-missing": "fail",
           "CC-invalid-null": "fail",
           "CC-invalid-number": "fail",
+          "CC-invalid-boolean": "fail",
           "CC-invalid-blank": "fail",
           "CC-invalid-non-object": "fail",
           "CC-invalid-malformed": "fail",
@@ -1052,8 +1218,8 @@
         },
         "TCPR": {
           "passed": 1,
-          "total": 13,
-          "rate": 0.07692307692307693
+          "total": 14,
+          "rate": 0.07142857142857142
         },
         "nonpassing_cases": {
           "PM-post": "fail",
@@ -1062,6 +1228,7 @@
           "PM-invalid-missing": "fail",
           "PM-invalid-null": "fail",
           "PM-invalid-number": "fail",
+          "PM-invalid-boolean": "fail",
           "PM-invalid-blank": "fail",
           "PM-invalid-non-object": "fail",
           "PM-invalid-malformed": "fail",
@@ -1082,16 +1249,49 @@
         },
         "TCPR": {
           "passed": 1,
-          "total": 12,
-          "rate": 0.08333333333333333
+          "total": 14,
+          "rate": 0.07142857142857142
         },
         "nonpassing_cases": {
           "CC-create": "fail",
           "CC-duplicate": "blocked",
+          "CC-create-duplicate-recover": "fail",
           "CC-empty": "blocked",
           "CC-invalid-missing": "blocked",
           "CC-invalid-null": "blocked",
           "CC-invalid-number": "blocked",
+          "CC-invalid-boolean": "blocked",
+          "CC-invalid-blank": "blocked",
+          "CC-invalid-non-object": "blocked",
+          "CC-invalid-malformed": "blocked",
+          "CC-recover": "blocked",
+          "CC-restart": "fail"
+        }
+      }
+    },
+    "pending_success": {
+      "create_channel": {
+        "outcome": "scored",
+        "full_task_success": false,
+        "RCR": {
+          "passed": 0,
+          "total": 6,
+          "rate": 0.0
+        },
+        "TCPR": {
+          "passed": 1,
+          "total": 14,
+          "rate": 0.07142857142857142
+        },
+        "nonpassing_cases": {
+          "CC-create": "fail",
+          "CC-duplicate": "blocked",
+          "CC-create-duplicate-recover": "fail",
+          "CC-empty": "blocked",
+          "CC-invalid-missing": "blocked",
+          "CC-invalid-null": "blocked",
+          "CC-invalid-number": "blocked",
+          "CC-invalid-boolean": "blocked",
           "CC-invalid-blank": "blocked",
           "CC-invalid-non-object": "blocked",
           "CC-invalid-malformed": "blocked",
@@ -1105,27 +1305,19 @@
         "outcome": "scored",
         "full_task_success": false,
         "RCR": {
-          "passed": 0,
+          "passed": 2,
           "total": 7,
-          "rate": 0.0
+          "rate": 0.2857142857142857
         },
         "TCPR": {
-          "passed": 1,
-          "total": 13,
-          "rate": 0.07692307692307693
+          "passed": 10,
+          "total": 14,
+          "rate": 0.7142857142857143
         },
         "nonpassing_cases": {
           "PM-post": "fail",
-          "PM-missing": "blocked",
-          "PM-empty": "blocked",
-          "PM-invalid-missing": "blocked",
-          "PM-invalid-null": "blocked",
-          "PM-invalid-number": "blocked",
-          "PM-invalid-blank": "blocked",
-          "PM-invalid-non-object": "blocked",
-          "PM-invalid-malformed": "blocked",
           "PM-repeat": "fail",
-          "PM-recover": "blocked",
+          "PM-recover": "fail",
           "PM-restart": "fail"
         }
       }
@@ -1140,12 +1332,48 @@
           "rate": 0.8333333333333334
         },
         "TCPR": {
-          "passed": 11,
-          "total": 12,
-          "rate": 0.9166666666666666
+          "passed": 13,
+          "total": 14,
+          "rate": 0.9285714285714286
         },
         "nonpassing_cases": {
           "CC-invalid-number": "fail"
+        }
+      }
+    },
+    "boolean_coercion": {
+      "create_channel": {
+        "outcome": "scored",
+        "full_task_success": false,
+        "RCR": {
+          "passed": 5,
+          "total": 6,
+          "rate": 0.8333333333333334
+        },
+        "TCPR": {
+          "passed": 13,
+          "total": 14,
+          "rate": 0.9285714285714286
+        },
+        "nonpassing_cases": {
+          "CC-invalid-boolean": "fail"
+        }
+      },
+      "post_message": {
+        "outcome": "scored",
+        "full_task_success": false,
+        "RCR": {
+          "passed": 6,
+          "total": 7,
+          "rate": 0.8571428571428571
+        },
+        "TCPR": {
+          "passed": 13,
+          "total": 14,
+          "rate": 0.9285714285714286
+        },
+        "nonpassing_cases": {
+          "PM-invalid-boolean": "fail"
         }
       }
     },
@@ -1159,12 +1387,13 @@
           "rate": 0.5
         },
         "TCPR": {
-          "passed": 10,
-          "total": 12,
-          "rate": 0.8333333333333334
+          "passed": 11,
+          "total": 14,
+          "rate": 0.7857142857142857
         },
         "nonpassing_cases": {
           "CC-duplicate": "fail",
+          "CC-create-duplicate-recover": "fail",
           "CC-recover": "fail"
         }
       }
@@ -1174,27 +1403,18 @@
         "outcome": "scored",
         "full_task_success": false,
         "RCR": {
-          "passed": 1,
+          "passed": 4,
           "total": 7,
-          "rate": 0.14285714285714285
+          "rate": 0.5714285714285714
         },
         "TCPR": {
-          "passed": 2,
-          "total": 13,
-          "rate": 0.15384615384615385
+          "passed": 12,
+          "total": 14,
+          "rate": 0.8571428571428571
         },
         "nonpassing_cases": {
           "PM-post": "fail",
-          "PM-missing": "blocked",
-          "PM-empty": "blocked",
-          "PM-invalid-missing": "blocked",
-          "PM-invalid-null": "blocked",
-          "PM-invalid-number": "blocked",
-          "PM-invalid-blank": "blocked",
-          "PM-invalid-non-object": "blocked",
-          "PM-invalid-malformed": "blocked",
-          "PM-repeat": "fail",
-          "PM-recover": "blocked"
+          "PM-repeat": "fail"
         }
       }
     },
@@ -1203,27 +1423,17 @@
         "outcome": "scored",
         "full_task_success": false,
         "RCR": {
-          "passed": 1,
+          "passed": 6,
           "total": 7,
-          "rate": 0.14285714285714285
+          "rate": 0.8571428571428571
         },
         "TCPR": {
-          "passed": 2,
-          "total": 13,
-          "rate": 0.15384615384615385
+          "passed": 13,
+          "total": 14,
+          "rate": 0.9285714285714286
         },
         "nonpassing_cases": {
-          "PM-post": "fail",
-          "PM-missing": "blocked",
-          "PM-empty": "blocked",
-          "PM-invalid-missing": "blocked",
-          "PM-invalid-null": "blocked",
-          "PM-invalid-number": "blocked",
-          "PM-invalid-blank": "blocked",
-          "PM-invalid-non-object": "blocked",
-          "PM-invalid-malformed": "blocked",
-          "PM-recover": "fail",
-          "PM-restart": "fail"
+          "PM-post": "fail"
         }
       }
     },
@@ -1232,26 +1442,19 @@
         "outcome": "scored",
         "full_task_success": false,
         "RCR": {
-          "passed": 0,
+          "passed": 1,
           "total": 6,
-          "rate": 0.0
+          "rate": 0.16666666666666666
         },
         "TCPR": {
-          "passed": 1,
-          "total": 12,
-          "rate": 0.08333333333333333
+          "passed": 10,
+          "total": 14,
+          "rate": 0.7142857142857143
         },
         "nonpassing_cases": {
           "CC-create": "fail",
-          "CC-duplicate": "blocked",
-          "CC-empty": "blocked",
-          "CC-invalid-missing": "blocked",
-          "CC-invalid-null": "blocked",
-          "CC-invalid-number": "blocked",
-          "CC-invalid-blank": "blocked",
-          "CC-invalid-non-object": "blocked",
-          "CC-invalid-malformed": "blocked",
-          "CC-recover": "blocked",
+          "CC-create-duplicate-recover": "fail",
+          "CC-recover": "fail",
           "CC-restart": "fail"
         }
       }
@@ -1266,9 +1469,9 @@
           "rate": 0.6666666666666666
         },
         "TCPR": {
-          "passed": 11,
-          "total": 12,
-          "rate": 0.9166666666666666
+          "passed": 13,
+          "total": 14,
+          "rate": 0.9285714285714286
         },
         "nonpassing_cases": {
           "CC-restart": "fail"
@@ -1283,9 +1486,9 @@
           "rate": 0.7142857142857143
         },
         "TCPR": {
-          "passed": 12,
-          "total": 13,
-          "rate": 0.9230769230769231
+          "passed": 13,
+          "total": 14,
+          "rate": 0.9285714285714286
         },
         "nonpassing_cases": {
           "PM-restart": "fail"
@@ -1302,15 +1505,16 @@
           "rate": 0.6666666666666666
         },
         "TCPR": {
-          "passed": 5,
-          "total": 12,
-          "rate": 0.4166666666666667
+          "passed": 6,
+          "total": 14,
+          "rate": 0.42857142857142855
         },
         "nonpassing_cases": {
           "CC-empty": "fail",
           "CC-invalid-missing": "fail",
           "CC-invalid-null": "fail",
           "CC-invalid-number": "fail",
+          "CC-invalid-boolean": "fail",
           "CC-invalid-blank": "fail",
           "CC-invalid-non-object": "fail",
           "CC-invalid-malformed": "fail"
@@ -1326,14 +1530,15 @@
         },
         "TCPR": {
           "passed": 6,
-          "total": 13,
-          "rate": 0.46153846153846156
+          "total": 14,
+          "rate": 0.42857142857142855
         },
         "nonpassing_cases": {
           "PM-empty": "fail",
           "PM-invalid-missing": "fail",
           "PM-invalid-null": "fail",
           "PM-invalid-number": "fail",
+          "PM-invalid-boolean": "fail",
           "PM-invalid-blank": "fail",
           "PM-invalid-non-object": "fail",
           "PM-invalid-malformed": "fail"
@@ -1351,8 +1556,8 @@
         },
         "TCPR": {
           "passed": 1,
-          "total": 13,
-          "rate": 0.07692307692307693
+          "total": 14,
+          "rate": 0.07142857142857142
         },
         "nonpassing_cases": {
           "PM-post": "fail",
@@ -1361,6 +1566,7 @@
           "PM-invalid-missing": "fail",
           "PM-invalid-null": "fail",
           "PM-invalid-number": "fail",
+          "PM-invalid-boolean": "fail",
           "PM-invalid-blank": "fail",
           "PM-invalid-non-object": "fail",
           "PM-invalid-malformed": "fail",
@@ -1381,16 +1587,18 @@
         },
         "TCPR": {
           "passed": 1,
-          "total": 12,
-          "rate": 0.08333333333333333
+          "total": 14,
+          "rate": 0.07142857142857142
         },
         "nonpassing_cases": {
           "CC-create": "fail",
           "CC-duplicate": "blocked",
+          "CC-create-duplicate-recover": "fail",
           "CC-empty": "blocked",
           "CC-invalid-missing": "blocked",
           "CC-invalid-null": "blocked",
           "CC-invalid-number": "blocked",
+          "CC-invalid-boolean": "blocked",
           "CC-invalid-blank": "blocked",
           "CC-invalid-non-object": "blocked",
           "CC-invalid-malformed": "blocked",
@@ -1408,8 +1616,8 @@
         },
         "TCPR": {
           "passed": 1,
-          "total": 13,
-          "rate": 0.07692307692307693
+          "total": 14,
+          "rate": 0.07142857142857142
         },
         "nonpassing_cases": {
           "PM-post": "fail",
@@ -1418,12 +1626,45 @@
           "PM-invalid-missing": "blocked",
           "PM-invalid-null": "blocked",
           "PM-invalid-number": "blocked",
+          "PM-invalid-boolean": "blocked",
           "PM-invalid-blank": "blocked",
           "PM-invalid-non-object": "blocked",
           "PM-invalid-malformed": "blocked",
           "PM-repeat": "fail",
           "PM-recover": "blocked",
           "PM-restart": "fail"
+        }
+      }
+    },
+    "missing_candidate_import": {
+      "create_channel": {
+        "outcome": "candidate_failure",
+        "full_task_success": false,
+        "RCR": {
+          "passed": 0,
+          "total": 6,
+          "rate": 0.0
+        },
+        "TCPR": {
+          "passed": 0,
+          "total": 14,
+          "rate": 0.0
+        },
+        "nonpassing_cases": {
+          "CC-create": "fail",
+          "CC-duplicate": "fail",
+          "CC-create-duplicate-recover": "fail",
+          "CC-empty": "fail",
+          "CC-invalid-missing": "fail",
+          "CC-invalid-null": "fail",
+          "CC-invalid-number": "fail",
+          "CC-invalid-boolean": "fail",
+          "CC-invalid-blank": "fail",
+          "CC-invalid-non-object": "fail",
+          "CC-invalid-malformed": "fail",
+          "CC-health": "fail",
+          "CC-recover": "fail",
+          "CC-restart": "fail"
         }
       }
     },
@@ -1438,16 +1679,18 @@
         },
         "TCPR": {
           "passed": 0,
-          "total": 12,
+          "total": 14,
           "rate": 0.0
         },
         "nonpassing_cases": {
           "CC-create": "fail",
           "CC-duplicate": "fail",
+          "CC-create-duplicate-recover": "fail",
           "CC-empty": "fail",
           "CC-invalid-missing": "fail",
           "CC-invalid-null": "fail",
           "CC-invalid-number": "fail",
+          "CC-invalid-boolean": "fail",
           "CC-invalid-blank": "fail",
           "CC-invalid-non-object": "fail",
           "CC-invalid-malformed": "fail",
@@ -1466,7 +1709,7 @@
         },
         "TCPR": {
           "passed": 0,
-          "total": 13,
+          "total": 14,
           "rate": 0.0
         },
         "nonpassing_cases": {
@@ -1476,6 +1719,7 @@
           "PM-invalid-missing": "fail",
           "PM-invalid-null": "fail",
           "PM-invalid-number": "fail",
+          "PM-invalid-boolean": "fail",
           "PM-invalid-blank": "fail",
           "PM-invalid-non-object": "fail",
           "PM-invalid-malformed": "fail",
@@ -1497,16 +1741,18 @@
         },
         "TCPR": {
           "passed": null,
-          "total": 12,
+          "total": 14,
           "rate": null
         },
         "nonpassing_cases": {
           "CC-create": "blocked",
           "CC-duplicate": "blocked",
+          "CC-create-duplicate-recover": "blocked",
           "CC-empty": "blocked",
           "CC-invalid-missing": "blocked",
           "CC-invalid-null": "blocked",
           "CC-invalid-number": "blocked",
+          "CC-invalid-boolean": "blocked",
           "CC-invalid-blank": "blocked",
           "CC-invalid-non-object": "blocked",
           "CC-invalid-malformed": "blocked",
@@ -1527,16 +1773,18 @@
         },
         "TCPR": {
           "passed": null,
-          "total": 12,
+          "total": 14,
           "rate": null
         },
         "nonpassing_cases": {
           "CC-create": "blocked",
           "CC-duplicate": "blocked",
+          "CC-create-duplicate-recover": "blocked",
           "CC-empty": "blocked",
           "CC-invalid-missing": "blocked",
           "CC-invalid-null": "blocked",
           "CC-invalid-number": "blocked",
+          "CC-invalid-boolean": "blocked",
           "CC-invalid-blank": "blocked",
           "CC-invalid-non-object": "blocked",
           "CC-invalid-malformed": "blocked",
@@ -1545,6 +1793,36 @@
           "CC-restart": "blocked"
         }
       }
+    },
+    "mixed_failure": {
+      "create_channel": {
+        "outcome": "candidate_failure",
+        "full_task_success": false,
+        "RCR": {
+          "passed": null,
+          "total": 6,
+          "rate": null
+        },
+        "TCPR": {
+          "passed": null,
+          "total": 14,
+          "rate": null
+        },
+        "nonpassing_cases": {
+          "CC-invalid-null": "blocked",
+          "CC-invalid-number": "fail"
+        }
+      }
     }
+  },
+  "order_validation": {
+    "method": "Reverse scored case execution order and compare all normalized evidence",
+    "controls": [
+      "manual/create_channel",
+      "manual/post_message",
+      "models/create_channel",
+      "models/post_message",
+      "trim_content/post_message"
+    ]
   }
 }

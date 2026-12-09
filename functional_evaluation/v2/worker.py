@@ -17,8 +17,20 @@ def main():
     # Application output belongs in stderr, away from the protocol.
     with redirect_stdout(sys.stderr):
         try:
+            import httpx
+            import pydantic
+            import uvicorn
             from fastapi.testclient import TestClient
-        except ImportError as exc:
+
+            # Verify the shared harness can build a client before importing candidate code.
+            async def control(scope, receive, send):
+                for phase in ("startup", "shutdown"):
+                    await receive()
+                    await send({"type": f"lifespan.{phase}.complete"})
+
+            with TestClient(control):
+                pass
+        except Exception as exc:
             send(error="infrastructure_failure", detail=str(exc))
             return
         try:
@@ -32,15 +44,17 @@ def main():
                     command = json.loads(line)
                     if command.get("stop"):
                         break
-                    response = client.request(**command)
+                    try:
+                        response = client.request(**command)
+                    except Exception as exc:
+                        send(error="unresolved", detail=f"Request transport failed: {type(exc).__name__}: {exc}")
+                        break
                     try:
                         body = response.json()
                     except ValueError:
                         body = None
                     send(status=response.status_code, body=body)
             send(stopped=True)
-        except ModuleNotFoundError as exc:
-            send(error="unresolved", detail=f"Missing candidate import: {exc.name}")
         except Exception as exc:
             send(error="candidate_failure", detail=f"{type(exc).__name__}: {exc}")
 

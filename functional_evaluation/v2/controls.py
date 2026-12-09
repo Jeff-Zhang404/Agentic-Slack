@@ -13,6 +13,11 @@ MUTATIONS = {
                      '        db.rollback()')],
         "expected": {"create_channel": {"CC-create": "fail"}},
     },
+    "pending_success": {
+        "replace": [('@app.post("/channels", status_code=201)',
+                     '@app.post("/channels", status_code=202)')],
+        "expected": {"create_channel": {"CC-create": "fail", "CC-duplicate": "blocked"}},
+    },
     "wrong_identity": {
         "replace": [('return {"id": rid, "channel_id": id, "content": content}',
                      'return {"id": 9999, "channel_id": id, "content": content}')],
@@ -23,6 +28,13 @@ MUTATIONS = {
                      '    text = payload.get(key) if isinstance(payload, dict) else None\n'
                      '    if key == "name" and type(text) is int:\n        text = str(text)')],
         "expected": {"create_channel": {"CC-invalid-number": "fail"}},
+    },
+    "boolean_coercion": {
+        "replace": [('    text = payload.get(key) if isinstance(payload, dict) else None',
+                     '    text = payload.get(key) if isinstance(payload, dict) else None\n'
+                     '    if type(text) is bool:\n        text = str(text)')],
+        "expected": {"create_channel": {"CC-invalid-boolean": "fail"},
+                     "post_message": {"PM-invalid-boolean": "fail"}},
     },
     "duplicate_success": {
         "replace": [('            raise HTTPException(409)',
@@ -37,7 +49,9 @@ MUTATIONS = {
     "trim_content": {
         "replace": [('        content = await value(request, "content")',
                      '        content = (await value(request, "content")).strip()')],
-        "expected": {"post_message": {"PM-post": "fail", "PM-repeat": "pass"}},
+        "expected": {"post_message": {"PM-post": "fail", "PM-repeat": "pass",
+                                      "PM-missing": "pass", "PM-recover": "pass",
+                                      "PM-restart": "pass", "PM-invalid-boolean": "pass"}},
     },
     "clobber_sentinel": {
         "replace": [('    return {"id": rid, "name": name}',
@@ -68,6 +82,12 @@ MUTATIONS = {
                      '    raise HTTPException(422)\n    with closing(connect(path)) as db, db:\n        if not db.execute')],
         "expected": {"create_channel": {"CC-create": "fail", "CC-empty": "blocked"},
                      "post_message": {"PM-post": "fail", "PM-empty": "blocked"}},
+    },
+    "missing_candidate_import": {
+        "replace": [('from db import connect, init_db',
+                     'from synthetic_absent_candidate_helper import connect, init_db')],
+        "expected": {"create_channel": {"CC-create": "fail"}},
+        "outcome": "candidate_failure",
     },
     "unusable_app": {
         "replace": [('app = FastAPI(lifespan=lifespan)', 'raise RuntimeError("synthetic import failure")')],

@@ -41,7 +41,9 @@ at selected boundaries.
 - [Scenarios](v2/scenarios.py) contain the exact fixture IDs, request payloads,
   transition expectations and reasons. Independent operation cases diagnose
   bad input handling. Short sequences check repeated successful operations,
-  recovery after rejection, and restart. Failure blocks downstream steps in
+  recovery after rejection, and restart. The duplicate lifecycle creates a
+  channel, rejects the same name with unchanged state, then creates a distinct
+  channel; the separate seeded duplicate case still isolates rejection. Failure blocks downstream steps in
   that case. Separate cases still execute against their own fixtures.
 - [Scoring](v2/score.py) writes case and step outcomes, the request, response,
   expected/before/after states where available, requirement verdicts, scoring
@@ -56,24 +58,35 @@ at selected boundaries.
 | Ready service | HTTP 200 or 204 with unchanged business rows. |
 | Invalid payload | HTTP 400 or 422, unchanged rows, and a successful positive witness using the same method and literal path. |
 | Exact duplicate | HTTP 400, 409 or 422, unchanged rows, and the positive route witness. |
-| Missing channel | HTTP 400, 404 or 422, unchanged rows, and a successful witness to the identical URI when its target exists. The negative fixture omits that target, and uses otherwise valid input. |
+| Missing channel | HTTP 400, 404, 410 or 422, unchanged rows, and a successful witness to the identical URI when its target exists. The negative fixture omits that target, and uses otherwise valid input. |
 
-These are sets of semantically relevant outcomes, rather than specified single
-status codes. The harness does not follow redirects and ignores rejection body
-format or text. It uses matched state and input contrasts to supply the semantic
-context. For example, the legitimate app-generated 404 can look identical to a
-router's generic 404, so the same literal path must have demonstrably worked
-with a valid fixture. A candidate returning errors on every request cannot
-earn credit for those rejections. If the reply and state would otherwise qualify
-but the route witness is unavailable, the rejection is blocked. A clearly
-incorrect response or database mutation still fails even without a witness.
-An auth or method error, unsupported media type for the supplied request,
-redirect, unrelated error code, or 5xx never qualifies.
+The outcome families distinguish operations that return a finished resource
+(200 or 201) from acknowledgements that signal only acceptance, omit required
+data, or promise partial results. For missing targets, 404 and 410 both indicate
+unavailability for this operation. The supplied fixtures do not test a
+permanence or deletion-history claim. Generic input rejections remain acceptable
+for a sole controlled violation. The harness does not follow redirects and
+does not inspect the format or wording of rejection bodies. Auth, method,
+media-type errors for the supplied request, redirects, and server errors never
+qualify for rejection credit.
 
-The witness rule trades some diagnostic credit for confidence that a rejection
-came from an available operation. Evidence is conditional on the test fixture
-and cannot establish intent, security properties, or behavior for all inputs.
-No grading depends on which validation was performed first.
+An **unscored route probe** runs once for the assigned task on a separate fresh
+fixture, before scored cases. It sends an ordinary uncomplicated valid request
+and requires a completed response status and a newly committed record containing
+the submitted sample. It establishes that the same literal method and path can
+reach a working writer. It does not grade returned IDs, association, or other
+frame changes; scored cases test those independently. For missing-channel tests
+the same literal URI is probed with its target seeded, then tested on a fresh
+fixture with that target absent. This permits a legitimate application 404
+even if its body is identical to a generic router 404.
+
+If rejection status and state would otherwise qualify but the probe did not
+demonstrate availability, the rejection is blocked. An incorrect response or
+state mutation still fails. A broken route, an always-error application, and
+an application that fakes success without committing cannot establish a
+witness. A localized defect in scored data fidelity can fail that case while
+unrelated rejection cases retain credit. The evidence is independent of
+scored-case execution order. Every scored case uses a fresh fixture.
 
 ## Run the evaluator
 
@@ -107,13 +120,17 @@ python -B -m pytest -q tests/starter tests/agent
 The validation manifest pins both reference implementations and the exact
 mutation replacements, predicted detector cases, and observed outcomes. The
 controls exercise conventional status codes and an alternate implementation
-with model validation, 200 writes, decimal-string IDs and a 204 health
-response. Repeated correct-control runs must produce identical evidence.
+with model validation, 200 writes, decimal-string IDs, a 204 health
+response and a 410 missing-target rejection. The validator reverses scored
+case execution order for both references and the whitespace-trimming mutant,
+then compares all normalized evidence. It also verifies that the trimming
+fault loses only its intended functional requirement and case.
 Faults cover persistence, resource identity, invalid input, duplicates,
 association, text fidelity, unrelated mutations, restart loss, bad rejection
 responses, unavailable routes and always-error applications. An injected
 filesystem fixture failure and unresolved process classification verify the
-denominator policy independently of candidate failures.
+denominator policy independently of candidate failures. A separate mixed
+control checks that an unresolved case cannot erase a confirmed non-success.
 
 The approval field remains pending independent review. Before confirmatory
 generation, approve the common requirements, resolve or exclude open cases,

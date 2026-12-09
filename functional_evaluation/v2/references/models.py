@@ -62,5 +62,5 @@ def send_message(channel_id: int, body: Send):
             )
             result = {"id": str(cursor.lastrowid), "channel_id": f"{channel_id:020d}", "content": body.content}
     except sqlite3.IntegrityError:
-        raise HTTPException(422, "Unknown channel") from None
+        raise HTTPException(410, "Channel unavailable") from None
     return result

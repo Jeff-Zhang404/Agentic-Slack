@@ -9,11 +9,11 @@ import shutil
 from tempfile import TemporaryDirectory
 
 from .adapter import EvaluationIssue, application
-from .oracle import invariants, observe, seed, transition
-from .scenarios import CASES, FIXTURES, TASKS, requirement_mapping
+from .oracle import invariants, observe, probe_transition, seed, transition
+from .scenarios import CASES, FIXTURES, ROUTE_PROBES, TASKS, requirement_mapping
 
 
-VERSION = "functional-v2-draft.1"
+VERSION = "functional-v2-draft.2"
 ROOT = Path(__file__).resolve().parent
 PRIORITY = ("infrastructure_failure", "unresolved", "candidate_failure", "scored")
 
@@ -39,7 +39,7 @@ def checkpoint(step, status, reason):
     return {"step": step, "status": status, "reasons": [reason], "integrity": None}
 
 
-def run_case(source, case, witnesses):
+def run_case(source, case, witnesses=None):
     steps = case["steps"]
     category = "scored"
     fixture = FIXTURES[case["fixture"]]
@@ -80,9 +80,16 @@ def run_case(source, case, witnesses):
                     route = (request["method"], request["url"])
                     response = call(**request)
                     after = observe(database)
-                    verdict = transition(step, before, response, after, route in witnesses)
-                    if verdict["status"] == "pass" and step["expect"] in {"create", "post"}:
-                        witnesses.add(route)
+                    if witnesses is None:
+                        verdict = probe_transition(step, before, response, after)
+                    else:
+                        probe = witnesses.get(route)
+                        verdict = transition(step, before, response, after,
+                                             probe is not None and probe["status"] == "pass")
+                        if (verdict["status"] == "blocked" and probe
+                                and probe["category"] in {"infrastructure_failure", "unresolved"}):
+                            category = probe["category"]
+                            failure = f"Route probe unavailable: {probe['issue']}"
                 records.append({"step": step, "before": before, "response": response,
                                 "after": after, **verdict})
                 if verdict["status"] != "pass":
@@ -109,7 +116,7 @@ def score(candidate, task):
         raise ValueError("Candidate directory does not exist")
     if candidate.is_symlink():
         raise ValueError("Candidate directory must not be a symbolic link")
-    witnesses = set()
+    probes = []
     source_hash = None
     try:
         with TemporaryDirectory(prefix="slack-v2-snapshot-") as temporary:
@@ -120,6 +127,11 @@ def score(candidate, task):
                 for path in sorted(snapshot.rglob("*")) if path.is_file()
             }
             source_hash = hashlib.sha256(json.dumps(inventory, sort_keys=True).encode()).hexdigest()
+            probe = ROUTE_PROBES[task]
+            request = probe["steps"][0]["request"]
+            evidence = run_case(snapshot, probe)
+            probes.append(evidence)
+            witnesses = {(request["method"], request["url"]): evidence}
             cases = [run_case(snapshot, case, witnesses) for case in CASES[task]]
     except (OSError, EvaluationIssue) as exc:
         category = exc.category if isinstance(exc, EvaluationIssue) else "infrastructure_failure"
@@ -129,6 +141,11 @@ def score(candidate, task):
                                   for step in case["steps"]]}
                  for case in CASES[task]]
     category = min((case["category"] for case in cases), key=PRIORITY.index)
+    known_failure = any(case["status"] == "fail" for case in cases)
+    partial_available = category in {"scored", "candidate_failure"}
+    if known_failure and not partial_available:
+        # A separate evaluation problem cannot erase a confirmed candidate failure.
+        category = "candidate_failure"
     by_id = {case["id"]: case for case in cases}
     requirements = {}
     for rid, ids in requirement_mapping(task).items():
@@ -139,19 +156,19 @@ def score(candidate, task):
             statuses = {by_id[cid]["status"] for cid in ids}
             status = "fail" if "fail" in statuses else "blocked" if "blocked" in statuses else "pass"
         requirements[rid] = {"status": status, "cases": ids}
-    scored = category in {"scored", "candidate_failure"}
     cases_pass = sum(case["status"] == "pass" for case in cases)
     req_pass = sum(req["status"] == "pass" for req in requirements.values())
 
     def rate(passed, total):
-        return {"passed": passed if scored else None, "total": total,
-                "rate": passed / total if scored else None}
+        return {"passed": passed if partial_available else None, "total": total,
+                "rate": passed / total if partial_available else None}
 
-    full = scored and cases_pass == len(cases) and req_pass == len(requirements)
+    full = (cases_pass == len(cases) and req_pass == len(requirements)
+            if partial_available else False if known_failure else None)
     return {"version": VERSION, "evaluator_sha256": evaluator_hashes(), "task": task,
-            "candidate_sha256": source_hash, "outcome": category, "full_task_success": full if scored else None,
+            "candidate_sha256": source_hash, "outcome": category, "full_task_success": full,
             "RCR": rate(req_pass, len(requirements)), "TCPR": rate(cases_pass, len(cases)),
-            "requirements": requirements, "cases": cases}
+            "requirements": requirements, "route_probes": probes, "cases": cases}
 
 
 def summarize(runs):
@@ -159,9 +176,9 @@ def summarize(runs):
     if not runs or any(any(run[key] != runs[0][key] for key in keys) for run in runs):
         raise ValueError("Supply one or more results from the same task and evaluator")
     eligible = [run for run in runs if run["outcome"] != "infrastructure_failure"]
-    scored = [run for run in eligible if run["full_task_success"] is not None]
-    full = sum(run["full_task_success"] for run in scored)
-    unresolved = len(eligible) - len(scored)
+    scored = [run for run in eligible if run["RCR"]["rate"] is not None]
+    full = sum(run["full_task_success"] is True for run in eligible)
+    unresolved = sum(run["full_task_success"] is None for run in eligible)
     return {
         "attempts": len(runs), "eligible": len(eligible), "scored": len(scored),
         "infrastructure_exclusions": len(runs) - len(eligible), "unresolved": unresolved,

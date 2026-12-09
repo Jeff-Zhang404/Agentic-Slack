@@ -9,7 +9,7 @@ from .adapter import EvaluationIssue
 
 SUCCESS = [200, 201]
 HEALTH = [200, 204]
-REJECTIONS = {"invalid": [400, 422], "duplicate": [400, 409, 422], "absent": [400, 404, 422]}
+REJECTIONS = {"invalid": [400, 422], "duplicate": [400, 409, 422], "absent": [400, 404, 410, 422]}
 
 
 def observe(path):
@@ -100,3 +100,18 @@ def transition(step, before, response, after, witnessed):
         verdict = "blocked"
         errors.append("No successful positive witness for this method and request path")
     return {"status": verdict, "reasons": errors, "expected": expected, "integrity": integrity}
+
+
+def probe_transition(step, before, response, after):
+    """Prove an ordinary request reached a working writer, without grading its contract."""
+    is_create = step["expect"] == "create"
+    table, key = ("channels", "name") if is_create else ("messages", "content")
+    text = step["request"]["json"][key]
+    old_ids = {row[0] for row in before[table]}
+    wrote_sample = any(row[0] not in old_ids and row[-1] == text for row in after[table])
+    available = response["status"] in SUCCESS and wrote_sample
+    return {
+        "status": "pass" if available else "fail",
+        "reasons": [] if available else ["Ordinary request did not demonstrate a committed operation"],
+        "integrity": bool(invariants(after)),
+    }

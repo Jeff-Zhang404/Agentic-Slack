@@ -6,10 +6,12 @@ the individual request, is the independent experimental unit.
 
 | Task | Mandatory requirements | Mandatory cases |
 | --- | ---: | ---: |
-| Create Channel | 6 | 12 |
-| Post Message | 7 | 13 |
+| Create Channel | 6 | 14 |
+| Post Message | 7 | 14 |
 
 The [manifest](v2/manifest.json) contains the exact requirement-to-case mapping.
+Independent route probes supply evidence for rejection eligibility and do not
+enter either denominator.
 A normal requirement is complete only when all mapped cases pass. SYS-02 uses
 the invariant observations at every planned checkpoint, separately from
 response success and state delta. A case with a bad response can still supply
@@ -44,15 +46,31 @@ compare rates from different case inventories as though they shared a rubric.
 | Classification | Evidence | Accounting |
 | --- | --- | --- |
 | Scored | Candidate responses and persisted state observable, with pass, fail or blocked case evidence. | Compute FTSR, RCR and TCPR. |
-| Candidate-specific failure | Confirmed incompatible entry point, application startup failure, or missing Starter projections with a working evaluator. | Include in the eligible denominator. Score observed cases. A wholly unusable candidate gets zero credit. |
+| Candidate-specific failure | A working harness followed by a candidate import/startup error or missing Starter projections. Repeat ambiguous attribution on the same snapshot with a fresh fixture and a working reference. | Include in the eligible denominator. Score observed cases. A wholly unusable candidate gets zero credit. |
 | Infrastructure or evaluator failure | Confirmed setup failure independent of the candidate, such as failure to create a disposable copy, faulty fixture tooling, or unavailable required harness dependency. | Save the diagnostic. Exclude from eligible aggregation and leave report numerators blank. |
-| Unresolved | Unattributed worker timeout/exit, missing candidate import, ambiguous SQLite I/O or fixture failure. | Preserve partial evidence. Include in eligible FTSR, with blank RCR/TCPR until independently adjudicated. |
+| Unresolved | Unattributed worker timeout/exit, ambiguous transport failure, SQLite I/O or fixture failure. | Preserve partial evidence. Include in eligible FTSR, with blank RCR/TCPR until independently adjudicated. |
 
-The draft uses a 10-second worker-response watchdog and a 3-second process
-exit watchdog. These govern the harness, not task latency. A timeout is
-unresolved unless independently attributed. The draft conservatively
-withholds run-level partial rates when any case has unresolved or
-infrastructure classification; completed checkpoints remain in evidence.
+Before importing a candidate, the worker checks that the pinned shared
+dependencies load and that a minimal ASGI app completes the harness lifespan.
+A missing shared dependency or failing harness control is infrastructure.
+After that preflight passes, a candidate import failure, including a missing
+candidate helper or dependency outside the shared environment, or an
+application lifespan exception is attributable to the candidate in that
+environment. A server-error response from the candidate is a failed checkpoint.
+A transport exception, timeout or unexplained process exit needs reproduction
+and attribution before it can be called infrastructure. For an ambiguous case,
+retain the evidence and compare the same snapshot and a known reference under
+the same pinned environment and fresh fixtures. No archive or experimental
+status changes these rules.
+
+The 10-second worker-response watchdog and 3-second process exit watchdog govern
+the harness. An unresolved or infrastructure case leaves run-level partial rates
+blank. If a separate completed case already demonstrates a candidate failure,
+it remains an eligible FTSR non-success and does not contribute to the upper
+bound, even when partial metrics are unavailable. Otherwise a verified
+infrastructure failure may exclude the run, and unresolved eligible runs
+remain in the denominator with the documented sensitivity bound.
+
 For new formal runs preserve all scheduled slots and classify independently of
 condition. Predeclare any replacement rule, link replacement run IDs, and
 record all exclusions. Do not rerun poor outcomes to improve aggregate results.

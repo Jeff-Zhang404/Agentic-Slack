@@ -13,8 +13,8 @@ from unittest.mock import patch
 from .adapter import EXIT_SECONDS, MESSAGE_SECONDS, EvaluationIssue
 from .controls import MUTATIONS, ROOT, STARTER, build
 from .oracle import HEALTH, REJECTIONS, SUCCESS
-from .scenarios import CASES, FIXTURES, TASKS, requirement_mapping
-from .score import VERSION, evaluator_hashes, score, summarize
+from .scenarios import CASES, FIXTURES, ROUTE_PROBES, TASKS, requirement_mapping
+from .score import VERSION, evaluator_hashes, run_case, score, summarize
 
 
 def compact(report):
@@ -23,6 +23,21 @@ def compact(report):
         "nonpassing_cases": {case["id"]: case["status"] for case in report["cases"]
                              if case["status"] != "pass"},
     }
+
+
+def normalized(report):
+    """Compare scores and evidence without depending on declaration order."""
+    return {
+        **report,
+        "cases": sorted(report["cases"], key=lambda case: case["id"]),
+        "requirements": {rid: {**req, "cases": sorted(req["cases"])}
+                         for rid, req in report["requirements"].items()},
+    }
+
+
+def reversed_score(candidate, task):
+    with patch.dict(CASES, {task: list(reversed(CASES[task]))}):
+        return score(candidate, task)
 
 
 def validate():
@@ -38,7 +53,9 @@ def validate():
                 task_results[task] = compact(report)
                 if name in {"manual", "models"}:
                     assert report["full_task_success"], (name, task, compact(report))
-                    assert score(candidate, task) == report, (name, task, "Irreproducible evidence")
+                    assert normalized(reversed_score(candidate, task)) == normalized(report), (
+                        name, task, "Order-dependent evidence"
+                    )
                 elif name == "starter":
                     assert report["TCPR"]["passed"] == 1 and not report["full_task_success"]
                     assert next(c for c in report["cases"] if c["status"] == "pass")["id"].endswith("-health")
@@ -48,6 +65,10 @@ def validate():
                     assert not report["full_task_success"], (name, task)
                     for cid, expected in mutation["expected"][task].items():
                         assert cases[cid]["status"] == expected, (name, task, cid, compact(report))
+                    if name == "trim_content":
+                        assert report["TCPR"]["passed"] == report["TCPR"]["total"] - 1
+                        assert report["RCR"]["passed"] == report["RCR"]["total"] - 1
+                        assert normalized(reversed_score(candidate, task)) == normalized(report)
                     if name == "forget_on_restart":
                         restart = next(c for c in report["cases"] if c["id"].endswith("-restart"))
                         assert [c["status"] for c in restart["checkpoints"]] == ["pass", "fail", "blocked", "blocked"]
@@ -69,6 +90,22 @@ def validate():
         rates = summarize([control, infrastructure, unresolved])
         assert rates["FTSR"] == {"passed": 1, "total": 2, "rate": 0.5, "upper_bound": 1.0}
         assert rates["mean_RCR"] == rates["mean_TCPR"] == 1.0
+        # Preserve a confirmed non-success even if other cases become unresolved.
+        def mixed(source, case, witnesses=None):
+            if case["id"] == "CC-invalid-null":
+                with patch("functional_evaluation.v2.score.application",
+                           side_effect=EvaluationIssue("unresolved", "synthetic worker failure")):
+                    return run_case(source, case, witnesses)
+            return run_case(source, case, witnesses)
+
+        with patch("functional_evaluation.v2.score.run_case", side_effect=mixed):
+            mixed_report = score(root / "numeric_name", "create_channel")
+        assert mixed_report["outcome"] == "candidate_failure"
+        assert mixed_report["full_task_success"] is False and mixed_report["RCR"]["rate"] is None
+        rates = summarize([mixed_report])
+        assert rates["eligible"] == 1 and rates["scored"] == 0
+        assert rates["FTSR"]["upper_bound"] == 0
+        results["mixed_failure"] = {"create_channel": compact(mixed_report)}
     return results
 
 
@@ -94,7 +131,8 @@ def manifest():
         "support_sha256": {p.relative_to(repo).as_posix(): digest(p) for p in sorted(files)},
         "requirements": "../requirements.md",
         "response_policy": {"create_or_post": SUCCESS, "health": HEALTH, "rejections": REJECTIONS,
-                            "requires_positive_witness": True},
+                            "requires_positive_witness": True,
+                            "route_probes": ROUTE_PROBES},
         "timeouts": {"worker_message_seconds": MESSAGE_SECONDS, "process_exit_seconds": EXIT_SECONDS,
                      "unattributed_timeout_outcome": "unresolved"},
         "fixtures": FIXTURES,
@@ -107,6 +145,11 @@ def manifest():
         "metrics": "../metrics.md",
         "mutations": MUTATIONS,
         "validation": validate(),
+        "order_validation": {
+            "method": "Reverse scored case execution order and compare all normalized evidence",
+            "controls": ["manual/create_channel", "manual/post_message", "models/create_channel",
+                         "models/post_message", "trim_content/post_message"],
+        },
     }
 
 
