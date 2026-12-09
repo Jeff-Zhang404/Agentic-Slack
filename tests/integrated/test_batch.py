@@ -42,6 +42,9 @@ def test_snapshot_boundaries_with_real_runner(tmp_path, monkeypatch):
 
     def simulated_agent(task, workspace, trajectory, **options):
         prompts.append(task)
+        assert options["protected"]
+        assert not (workspace / "functional_evaluation").exists()
+        assert not (workspace / "tests").exists()
         detailed = (workspace / "checks/dev/test_lifecycle.py").is_file()
         repair = trajectory.name == "agent-1.json"
         if not detailed or repair:
@@ -53,14 +56,20 @@ def test_snapshot_boundaries_with_real_runner(tmp_path, monkeypatch):
         return 0
 
     monkeypatch.setattr(batch.runner, "run_agent", simulated_agent)
-    argv = args("--repeats", "1", "--runs-dir", str(tmp_path))
+    argv = args("--pilot", "--repeats", "1", "--runs-dir", str(tmp_path))
     code, manifest = batch.execute_batch(argv, batch.make_plan(argv))
     assert code == 0
     assert len(prompts) == 3 and sum("Observed test output" in text for text in prompts) == 1
-    for trial in json.loads(manifest.read_text())["trials"]:
+    repair_prompt = next(text for text in prompts if "Observed test output" in text)
+    assert "expected HTTP" in repair_prompt and "got 501" in repair_prompt
+    assert "edit-wrong-channel" in repair_prompt and "delete-wrong-channel" in repair_prompt
+    state = json.loads(manifest.read_text())
+    assert state["batch_kind"] == "pilot" and not state["benchmark_eligible"]
+    for trial in state["trials"]:
         log_path = manifest.parent / trial["log_path"]
         record = json.loads(log_path.read_text())
         detailed = trial["mode"] == "structured"
+        assert record["run_kind"] == "pilot" and not record["benchmark_eligible"]
         assert record["status"] == ("dev_passed" if detailed else "submitted")
         snapshots = record["snapshots"]
         assert [entry["stage"] for entry in snapshots] == (
@@ -78,3 +87,17 @@ def test_snapshot_boundaries_with_real_runner(tmp_path, monkeypatch):
                     assert "Not implemented" in content
                 else:
                     assert content == submitted
+
+
+def test_integrated_copies_only_public_inputs(tmp_path):
+    from agent.protected_env import CHECK_FILES, STARTER_FILES, check_inputs
+    import shutil
+
+    for source, allowed in [(ROOT / "starter_lifecycle", STARTER_FILES),
+                            (ROOT / "checks/integrated", CHECK_FILES)]:
+        copied = tmp_path / source.name
+        shutil.copytree(source, copied)
+        check_inputs(copied, allowed)
+        (copied / "heldout.json").write_text("{}")
+        with pytest.raises(ValueError, match="Unexpected file"):
+            check_inputs(copied, allowed)

@@ -9,6 +9,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+if __package__:
+    from .protected_env import TOKEN_ENV, candidate_env, protected_environment, scrub
+else:
+    from protected_env import TOKEN_ENV, candidate_env, protected_environment, scrub
+
 MODEL = "bedrock/converse/minimax.minimax-m2.5"
 
 WINDOWS_SYSTEM_GUIDANCE = """
@@ -72,6 +77,7 @@ def run_process(
     timeout: float | None = None,
     unattended: bool = False,
     env: dict[str, str] | None = None,
+    secret: str = "",
 ) -> int:
     """Run command inside workspace and return its exit code.
 
@@ -86,12 +92,16 @@ def run_process(
             command,
             cwd=workspace.resolve(strict=True),
             stdin=subprocess.DEVNULL if unattended else None,
-            stdout=stream,
-            stderr=subprocess.STDOUT if stream is not None else None,
+            stdout=subprocess.PIPE if secret else stream,
+            stderr=subprocess.STDOUT if stream is not None or secret else None,
             env=env,
             start_new_session=os.name == "posix",
         )
+        captured = b""
         try:
+            if secret:
+                captured, _ = process.communicate(timeout=timeout)
+                return process.returncode
             return process.wait(timeout=timeout)
         except BaseException:
             if os.name == "nt":
@@ -108,8 +118,21 @@ def run_process(
                     pass
             if process.poll() is None:
                 process.kill()
-            process.wait()
+            if secret:
+                captured, _ = process.communicate()
+            else:
+                process.wait()
             raise
+        finally:
+            if secret and captured:
+                from_token = (secret.encode("utf-8"), json.dumps(secret)[1:-1].encode("utf-8"))
+                cleaned = captured
+                for marker in from_token:
+                    cleaned = cleaned.replace(marker, b"[REDACTED BEDROCK KEY]")
+                if stream is None:
+                    sys.stdout.buffer.write(cleaned)
+                else:
+                    stream.write(cleaned)
 
 
 def run_agent(
@@ -123,6 +146,7 @@ def run_agent(
     timeout: float | None = None,
     output: Path | None = None,
     region: str | None = None,
+    protected: bool = False,
 ) -> int:
     """Launch Mini for task in workspace and return the child process's exit code.
 
@@ -150,7 +174,18 @@ def run_agent(
     if cost_limit is not None:
         command.extend(["--cost-limit", str(cost_limit)])
     environment = None
-    if unattended or region:
+    secret = ""
+    if protected:
+        if not unattended or os.name != "posix":
+            raise ValueError("Protected execution requires an unattended POSIX worker")
+        secret = os.environ.get(TOKEN_ENV, "")
+        if secret and secret in task:
+            raise ValueError("Credential marker in task input")
+        environment = candidate_env(trajectory.parent / "provider-home")
+        environment.update({TOKEN_ENV: secret, "AWS_REGION_NAME": region or "us-east-2",
+                            "MSWEA_GLOBAL_CONFIG_DIR": str(trajectory.parent / "provider-home" / "mini")})
+        command.append("--protected")
+    elif unattended or region:
         environment = os.environ.copy()
         if region:
             environment["AWS_REGION_NAME"] = region
@@ -160,11 +195,12 @@ def run_agent(
             environment["PYTHONIOENCODING"] = "utf-8"
     return run_process(
         command, workspace, output=output, timeout=timeout, unattended=unattended,
-        env=environment,
+        env=environment, secret=secret,
     )
 
 
-def run_worker(task: str, trajectory: Path, cost_limit: float, max_calls: int) -> int:
+def run_worker(task: str, trajectory: Path, cost_limit: float, max_calls: int, *,
+               protected: bool = False) -> int:
     """Run Mini's core loop for task and save its trajectory.
 
     Apply per-session cost and call limits. Return 0 for Submitted and 1 for
@@ -192,7 +228,21 @@ def run_worker(task: str, trajectory: Path, cost_limit: float, max_calls: int) -
             template.split("\n## Useful command examples", 1)[0] + WINDOWS_COMMAND_EXAMPLES
         )
     model = get_model(MODEL, config=config["model"])
-    if os.name == "nt":
+    agent_type = DefaultAgent
+    if protected:
+        secret = os.environ.get(TOKEN_ENV, "")
+        environment = protected_environment(Path.cwd(), trajectory.parent / "tool-home", secret,
+                                            **config["environment"])
+
+        class ProtectedAgent(DefaultAgent):
+            def add_messages(self, *messages):
+                return super().add_messages(*scrub(messages, secret))
+
+            def serialize(self, *extra_dicts):
+                return scrub(super().serialize(*extra_dicts), secret)
+
+        agent_type = ProtectedAgent
+    elif os.name == "nt":
         if __package__:
             from .windows_env import WindowsEnvironment
         else:
@@ -200,7 +250,7 @@ def run_worker(task: str, trajectory: Path, cost_limit: float, max_calls: int) -
         environment = WindowsEnvironment(**config["environment"])
     else:
         environment = LocalEnvironment(**config["environment"])
-    agent = DefaultAgent(
+    agent = agent_type(
         model, environment,
         **(config["agent"] | {
             "output_path": trajectory.resolve(), "cost_limit": cost_limit,
@@ -208,7 +258,7 @@ def run_worker(task: str, trajectory: Path, cost_limit: float, max_calls: int) -
         }),
     )
     result = agent.run(task)
-    print(json.dumps(result))
+    print(json.dumps(scrub(result, secret) if protected else result))
     return 0 if result.get("exit_status") == "Submitted" else 1
 
 
@@ -218,11 +268,13 @@ if __name__ == "__main__":
     parser.add_argument("--workspace", type=Path, required=True)
     parser.add_argument("--task", required=True)
     parser.add_argument("--trajectory", type=Path, required=True)
+    parser.add_argument("--protected", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--cost-limit", type=float, default=0.50)
     parser.add_argument("--max-calls", type=int, default=30)
     args = parser.parse_args()
     if args.worker:
         os.chdir(args.workspace.resolve(strict=True))
-        raise SystemExit(run_worker(args.task, args.trajectory, args.cost_limit, args.max_calls))
+        raise SystemExit(run_worker(args.task, args.trajectory, args.cost_limit, args.max_calls,
+                                   protected=args.protected))
     raise SystemExit(run_agent(args.task, args.workspace, args.trajectory))

@@ -10,10 +10,11 @@ from tempfile import TemporaryDirectory
 
 from ..v2.adapter import EvaluationIssue, application
 from ..v2.oracle import SUCCESS, identifier, invariants, observe, probe_transition, seed, transition
+from ..v2.scenarios import invalid_cases
 from ..v2.score import PRIORITY, ignored, summarize
 
 
-VERSION = "integrated-v2-review.1"
+VERSION = "integrated-v2-review.2"
 TASK = "lifecycle"
 ROOT = Path(__file__).resolve().parent
 FIXTURE = {"channels": [(17, "Intake"), (62, "Sentinel")],
@@ -48,16 +49,12 @@ PROBES = {operation: request(operation, value=None if operation == "delete" else
 CASES = {
     "create": ("LC-01", FIXTURE, request("create", value="New channel")),
     "create-duplicate": ("LC-01", FIXTURE, request("create", value="Intake", expect="duplicate")),
-    "create-invalid": ("LC-01", FIXTURE, request("create", value=False, expect="invalid")),
     "rename": ("LC-02", FIXTURE, request("rename", value="New name")),
     "rename-duplicate": ("LC-02", FIXTURE, request("rename", value="Sentinel", expect="duplicate")),
     "rename-missing": ("LC-02", MISSING, request("rename", value="New name", expect="absent")),
-    "rename-invalid": ("LC-02", FIXTURE, request("rename", value="  ", expect="invalid")),
     "post": ("LC-03", FIXTURE, request("post", value=TEXT)),
     "post-missing": ("LC-03", MISSING, request("post", value="Valid text", expect="absent")),
-    "post-invalid": ("LC-03", FIXTURE, request("post", value=73, expect="invalid")),
     "edit": ("LC-04", FIXTURE, request("edit", value=TEXT)),
-    "edit-invalid": ("LC-04", FIXTURE, request("edit", value=False, expect="invalid")),
     "edit-missing": ("LC-04", MISSING, request("edit", value="Valid text", expect="absent")),
     "edit-wrong-parent": ("LC-04", WRONG_PARENT, request("edit", value="Valid text", expect="absent")),
     "delete": ("LC-05", FIXTURE, request("delete")),
@@ -68,9 +65,14 @@ CASES = {
 
 
 for operation, rid in zip(("create", "rename", "post", "edit"), ("LC-01", "LC-02", "LC-03", "LC-04")):
-    malformed = request(operation, expect="invalid")
-    malformed["request"].update(content="{", headers={"Content-Type": "application/json"})
-    CASES[f"{operation}-malformed"] = (rid, FIXTURE, malformed)
+    invalid = request(operation, expect="invalid")
+    field = "name" if operation in {"create", "rename"} else "content"
+    for entry in invalid_cases(operation, invalid["request"]["url"], field):
+        payload = entry["steps"][0]["request"]
+        CASES[entry["id"]] = (rid, FIXTURE, {**invalid, "request": {
+            **payload, "method": invalid["request"]["method"],
+        }})
+    CASES[f"{operation}-invalid-empty"] = (rid, FIXTURE, request(operation, value="", expect="invalid"))
 for operation, rid in (("edit", "LC-04"), ("delete", "LC-05")):
     CASES[f"{operation}-missing-message"] = (
         rid, NO_MESSAGE, request(operation, value="Valid text" if operation == "edit" else None,
@@ -230,7 +232,7 @@ def run_case(source, fixture, witnesses, *, step=None, lifecycle_case=False, rou
 
 def evaluator_hashes():
     files = [Path(__file__), *(ROOT.parent / "v2" / name for name in
-                             ("adapter.py", "worker.py", "oracle.py", "score.py"))]
+                             ("adapter.py", "worker.py", "oracle.py", "scenarios.py", "score.py"))]
     return {p.relative_to(ROOT.parent).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in files}
 
@@ -238,14 +240,23 @@ def evaluator_hashes():
 def score(source):
     if not source.is_dir() or source.is_symlink():
         raise ValueError("Supply a candidate directory")
-    with TemporaryDirectory(prefix="slack-integrated-source-") as directory:
-        snapshot = Path(directory) / "source"
-        shutil.copytree(source, snapshot, ignore=ignored)
-        hashes = {file.relative_to(snapshot).as_posix(): hashlib.sha256(file.read_bytes()).hexdigest()
-                  for file in sorted(snapshot.rglob("*")) if file.is_file()}
-        result = score_snapshot(snapshot)
-        result["candidate_sha256"] = hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()
-        return result
+    try:
+        with TemporaryDirectory(prefix="slack-integrated-source-") as directory:
+            snapshot = Path(directory) / "source"
+            shutil.copytree(source, snapshot, ignore=ignored)
+            hashes = {file.relative_to(snapshot).as_posix(): hashlib.sha256(file.read_bytes()).hexdigest()
+                      for file in sorted(snapshot.rglob("*")) if file.is_file()}
+            result = score_snapshot(snapshot)
+            result["candidate_sha256"] = hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()
+    except (OSError, EvaluationIssue) as exc:
+        outcome = exc.category if isinstance(exc, EvaluationIssue) else "infrastructure_failure"
+        blocked = {"status": "blocked", "integrity": None, "reasons": [str(exc)]}
+        cases = {name: {"status": "blocked", "outcome": outcome, "issue": str(exc),
+                        "checkpoints": [blocked] * (9 if name == "lifecycle" else 1)}
+                 for name in (*CASES, "lifecycle")}
+        result = report(cases, {})
+        result["candidate_sha256"] = None
+    return result
 
 
 def score_snapshot(source):
@@ -256,6 +267,10 @@ def score_snapshot(source):
     cases = {name: run_case(source, fixture, witnesses, step=step)
              for name, (_, fixture, step) in CASES.items()}
     cases["lifecycle"] = run_case(source, FIXTURE, witnesses, lifecycle_case=True)
+    return report(cases, witnesses)
+
+
+def report(cases, witnesses):
     requirements = {}
     for name, (rid, _, _) in {**CASES, "lifecycle": ("LC-07", None, None)}.items():
         requirements.setdefault(rid, []).append(cases[name]["status"])

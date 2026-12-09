@@ -1,0 +1,251 @@
+{
+  "version": "integrated-v2-review.2",
+  "status": "pending independent review; pilot prepared, not executed",
+  "model": "bedrock/converse/minimax.minimax-m2.5",
+  "region": "us-east-2",
+  "mini_swe_agent_version": "2.4.6",
+  "pilot_preview_argv": [
+    "--tasks",
+    "lifecycle",
+    "--variants",
+    "baseline",
+    "detailed",
+    "--pilot",
+    "--repeats",
+    "1",
+    "--order-seed",
+    "42",
+    "--timeout",
+    "900",
+    "--test-timeout",
+    "60",
+    "--cost-limit",
+    "0.75",
+    "--max-calls",
+    "45",
+    "--max-repairs",
+    "2",
+    "--total-cost-limit",
+    "1.50"
+  ],
+  "live_only_additions": [
+    "--runs-dir",
+    "<private temporary directory>",
+    "--execute"
+  ],
+  "pilot_schedule": [
+    {
+      "repeat": 1,
+      "task": "lifecycle",
+      "variant": "detailed",
+      "mode": "structured",
+      "input_sha256": "b02a767c2ab37053c6d99756f4c9e7d0b03e47633b08df60ca7a89ce348f3147"
+    },
+    {
+      "repeat": 1,
+      "task": "lifecycle",
+      "variant": "baseline",
+      "mode": "baseline",
+      "input_sha256": "9ef79ac35488a76b3f5fbfcdb7b19942a20bc110ccd777b36fb8944c85d4eaf8"
+    }
+  ],
+  "per_run_budget": {
+    "timeout_sec": 900.0,
+    "test_timeout_sec": 60.0,
+    "estimated_cost_usd": 0.75,
+    "max_calls": 45,
+    "structured_max_repairs": 2,
+    "baseline_max_repairs": 0
+  },
+  "total_estimated_cost_limit_usd": 1.5,
+  "benchmark_eligible": false,
+  "fixtures": {
+    "channels": [
+      [
+        17,
+        "Intake"
+      ],
+      [
+        62,
+        "Sentinel"
+      ]
+    ],
+    "messages": [
+      [
+        31,
+        17,
+        "Original"
+      ],
+      [
+        41,
+        62,
+        "Keep this"
+      ]
+    ]
+  },
+  "requirement_to_cases": {
+    "LC-01": [
+      "create",
+      "create-duplicate",
+      "create-invalid-missing",
+      "create-invalid-null",
+      "create-invalid-number",
+      "create-invalid-boolean",
+      "create-invalid-blank",
+      "create-invalid-non-object",
+      "create-invalid-malformed",
+      "create-invalid-empty"
+    ],
+    "LC-02": [
+      "rename",
+      "rename-duplicate",
+      "rename-missing",
+      "rename-invalid-missing",
+      "rename-invalid-null",
+      "rename-invalid-number",
+      "rename-invalid-boolean",
+      "rename-invalid-blank",
+      "rename-invalid-non-object",
+      "rename-invalid-malformed",
+      "rename-invalid-empty"
+    ],
+    "LC-03": [
+      "post",
+      "post-missing",
+      "post-invalid-missing",
+      "post-invalid-null",
+      "post-invalid-number",
+      "post-invalid-boolean",
+      "post-invalid-blank",
+      "post-invalid-non-object",
+      "post-invalid-malformed",
+      "post-invalid-empty"
+    ],
+    "LC-04": [
+      "edit",
+      "edit-missing",
+      "edit-wrong-parent",
+      "edit-invalid-missing",
+      "edit-invalid-null",
+      "edit-invalid-number",
+      "edit-invalid-boolean",
+      "edit-invalid-blank",
+      "edit-invalid-non-object",
+      "edit-invalid-malformed",
+      "edit-invalid-empty",
+      "edit-missing-message"
+    ],
+    "LC-05": [
+      "delete",
+      "delete-missing",
+      "delete-wrong-parent",
+      "delete-missing-message"
+    ],
+    "LC-06": [
+      "health"
+    ],
+    "LC-07": [
+      "lifecycle"
+    ],
+    "LC-08": [
+      "create",
+      "create-duplicate",
+      "rename",
+      "rename-duplicate",
+      "rename-missing",
+      "post",
+      "post-missing",
+      "edit",
+      "edit-missing",
+      "edit-wrong-parent",
+      "delete",
+      "delete-missing",
+      "delete-wrong-parent",
+      "health",
+      "create-invalid-missing",
+      "create-invalid-null",
+      "create-invalid-number",
+      "create-invalid-boolean",
+      "create-invalid-blank",
+      "create-invalid-non-object",
+      "create-invalid-malformed",
+      "create-invalid-empty",
+      "rename-invalid-missing",
+      "rename-invalid-null",
+      "rename-invalid-number",
+      "rename-invalid-boolean",
+      "rename-invalid-blank",
+      "rename-invalid-non-object",
+      "rename-invalid-malformed",
+      "rename-invalid-empty",
+      "post-invalid-missing",
+      "post-invalid-null",
+      "post-invalid-number",
+      "post-invalid-boolean",
+      "post-invalid-blank",
+      "post-invalid-non-object",
+      "post-invalid-malformed",
+      "post-invalid-empty",
+      "edit-invalid-missing",
+      "edit-invalid-null",
+      "edit-invalid-number",
+      "edit-invalid-boolean",
+      "edit-invalid-blank",
+      "edit-invalid-non-object",
+      "edit-invalid-malformed",
+      "edit-invalid-empty",
+      "edit-missing-message",
+      "delete-missing-message",
+      "lifecycle"
+    ]
+  },
+  "case_count": 49,
+  "requirement_count": 8,
+  "validation": {
+    "regression_and_integration_command": "python -B -m pytest -q -p no:cacheprovider tests/starter tests/agent tests/integrated",
+    "result": "38 passed; one existing dependency deprecation warning",
+    "references": {
+      "conventional": "49/49 cases, 8/8 requirements",
+      "alternate": "49/49 cases, 8/8 requirements"
+    },
+    "starter": "health only",
+    "controls": [
+      "rename no-op",
+      "trimmed edit",
+      "wrong message deletion",
+      "restart data loss",
+      "source-copy I/O",
+      "unresolved startup",
+      "candidate startup",
+      "repair diagnostic handoff",
+      "credential inheritance and redaction",
+      "held-out input exclusion"
+    ],
+    "preview": "two scheduled attempts; no output directories created"
+  },
+  "source_sha256": {
+    "agent/adapter.py": "ec68c8022fb6a9fa57a947da5a198e28f5f6276a68913cd3c636ad81ee027337",
+    "agent/batch.py": "2c07579dc24993e41d435088d4e387f00ad1fcad6339538e6c453a6702e1b9b7",
+    "agent/protected_env.py": "6a1a8a5084e272432485cebad3af0d20a039d2583eacaf8c7d91297e4722d9fc",
+    "agent/run.py": "931867cd258c529928733df74cc15866a5987aae0d20abe181cc89799d6c4bb5",
+    "checks/integrated/test_lifecycle.py": "8d252e0fb4fb785e96944d1b1356f82a58e8ed902e4a1233076e2d0224a70504",
+    "specs/lifecycle/lifecycle_baseline.md": "9ef79ac35488a76b3f5fbfcdb7b19942a20bc110ccd777b36fb8944c85d4eaf8",
+    "specs/lifecycle/lifecycle_detailed_single-file.md": "b02a767c2ab37053c6d99756f4c9e7d0b03e47633b08df60ca7a89ce348f3147",
+    "starter_lifecycle/README.md": "18f96b90b755dc3daeba963a18c2facbcf5ca7262435e2fd5679657500e7ebbb",
+    "starter_lifecycle/db.py": "c14e341242ed21a7f8f426f30c3f0a298d7003cc5f3f36db0011e2c7f901e15b",
+    "starter_lifecycle/main.py": "e4fb3d4c7d001ada60025ef6e0510a38e5a80e1e5c9a2c106ec0864c31f4744a",
+    "starter_lifecycle/requirements.txt": "bba14ae9162aa5d015b149673c00771b8b4e048a5938055e3d82a53992f4d39e",
+    "tests/integrated/reference.py": "8b2ef79ae611a33232b1876ec7b181fb56063069d6b9d0c3019cdf3d7382982d",
+    "tests/integrated/test_batch.py": "df1241729cb4db32edb805a6f9bc7676c4ad24442c627128bdd9dd13226bdd73",
+    "tests/integrated/test_integrated.py": "9e2bfd6a6980fc7b4fe61ddeede67f7986c5b39da60876abb8c5cc56c0f533ea",
+    "tests/integrated/test_protected_env.py": "64f8231c9313d5a15d78ac5199ef0dde285735d4e51a649b26403a9b5afa8909"
+  },
+  "evaluator_sha256": {
+    "integrated/score.py": "50acd32e82dc3c2ff108281442f9b27da07600f4df7e481585278a569d63014e",
+    "v2/adapter.py": "aa40bdb68a1a23f6516680dde3cf250e47d36a7b6ca8ccb83b1662d0c1c9c27d",
+    "v2/worker.py": "dea8a43b7c6a3a929eaaca2c11c45e064c560c7afed8cd050f097c695dd74c05",
+    "v2/oracle.py": "3bc87f06c82d3cebf824d255b2d2dbcdde569338dc9710d3af642b42889f16b1",
+    "v2/scenarios.py": "ef9f3f599552a2e2a569db5de4d4809e74d25fd36c12c2827e8d5a10848158ab",
+    "v2/score.py": "511ac18903d2bc05ef6abe0531c0b3ce36f74c56bed65e9a5d26a8071e3523ef"
+  }
+}

@@ -3,8 +3,8 @@
 This is a separate, prospective benchmark awaiting independent review. One
 Runner invocation supplies all five operations to one candidate workspace.
 Baseline and Detailed use the same Starter, public goals, dependencies, model
-and overall per-run limits. Detailed alone receives its transition checklist
-and visible development check, with up to two repair sessions against the
+and overall per-run limits. Detailed alone receives explicit transition and frame conditions, decomposition
+guidance, and visible development checks, with up to two repair sessions against the
 same workspace. The [Baseline prompt](../../specs/lifecycle/lifecycle_baseline.md)
 and [Detailed spec](../../specs/lifecycle/lifecycle_detailed_single-file.md)
 contain identical shared contract text. The standalone V2 baseline and its
@@ -14,16 +14,16 @@ archived scores retain their original meaning.
 
 | ID | Observable requirement and justification | Independent evidence |
 | --- | --- | --- |
-| LC-01 | Create a distinct channel and identify its committed row. Reject an exact duplicate or invalid body without side effects so callers can rely on a stable name-to-resource association. | Create, duplicate, boolean, malformed JSON. |
-| LC-02 | Rename in place, preserving the channel ID and all message associations. Reject a collision, missing channel, or invalid name. | Rename, collision, missing, blank, malformed JSON. |
-| LC-03 | Commit posted text exactly under an existing channel and identify the persisted record. Separate intentional posts produce separate rows. | Post with boundary whitespace and Unicode, missing channel, numeric content, malformed JSON. Repeated posting is exercised in the lifecycle. |
-| LC-04 | Edit only the identified message in its original channel. Preserve IDs, exact text, and all other data. Reject invalid content and absent or wrong-parent resources. | Edit, boolean, malformed JSON, absent channel, absent message, wrong channel. |
+| LC-01 | Create a distinct channel and identify its committed row. Reject an exact duplicate or invalid body without side effects so callers can rely on a stable name-to-resource association. | Create, duplicate, and all eight invalid-payload classes. |
+| LC-02 | Rename in place, preserving the channel ID and all message associations. Reject a collision, missing channel, or invalid name. | Rename, collision, missing channel, and all eight invalid-payload classes. |
+| LC-03 | Commit posted text exactly under an existing channel and identify the persisted record. Separate intentional posts produce separate rows. | Post with boundary whitespace and Unicode, missing channel, and all eight invalid-payload classes. Repeated posting is exercised in the lifecycle. |
+| LC-04 | Edit only the identified message in its original channel. Preserve IDs, exact text, and all other data. Reject invalid content and absent or wrong-parent resources. | Edit, absent channel, absent message, wrong channel, and all eight invalid-payload classes. |
 | LC-05 | Remove only the addressed message. Reject absent or wrong-parent resources without writes. | Delete, absent channel, absent message, wrong channel. |
 | LC-06 | Existing service remains available, allowing callers and the harness to verify readiness. | Read-only health. |
 | LC-07 | Previously returned identities compose across operations and committed state survives an actual process restart. | One checked lifecycle, described below. |
 | LC-08 | Channel and message IDs are unique, messages reference existing channels, and names and content remain nonblank. | Every scored committed-state checkpoint. The frame is separately compared at each transition. |
 
-There are **25 scored cases and 8 requirements**. Cases use known fixture
+There are **49 scored cases and 8 requirements**. Cases use known fixture
 state, record the response and independent SQLite before/after state, and
 require the exact permitted delta and unchanged unrelated rows. Missing and
 wrong-parent cases vary the fixture while holding the URI fixed. The unscored
@@ -37,7 +37,15 @@ exact whitespace and Unicode, deletes the other, restarts the application
 against the same database without reseeding, checks health, and posts again
 using the original channel ID. The evaluator checks every transition. The
 visible Detailed-only check is a shorter smoke sequence using different
-values. It does not receive held-out cases, fixtures or results.
+values. It checks individual success and persistence for all five operations,
+duplicate create and rename, a missing post channel, wrong-channel edit and
+delete, and health. Failed checks identify the method, path, expected and
+actual status or the violated state assertion. The Runner feeds the saved
+diagnostics to the next Detailed repair when the test process exits 1.
+The visible check has no held-out restart sequence or full invalid-body matrix.
+Each of Create, Rename, Post, and Edit gets the same V2 payload partitions
+plus an explicit empty string: missing, null, number, boolean, empty, blank,
+non-object, and malformed JSON.
 
 Create and Post accept 200 or 201 with correct resource information. Rename,
 Edit and Delete accept 200 or 204 with committed state as the proof of
@@ -52,10 +60,14 @@ and authorization remain outside the scored contract.
 
 A run receives full success when all mandatory cases and requirements pass.
 Use the V2 reporting policy: FTSR over eligible attempts, RCR over the eight
-requirements, TCPR over the 25 cases. Dependent checkpoints block after the
+requirements, TCPR over the 49 cases. Dependent checkpoints block after the
 first failure; independent cases still execute. Score only trusted candidate
 code in this local harness. It provides process and fixture isolation
-without an operating system security sandbox.
+without an operating system security sandbox. A source-copy I/O failure
+is infrastructure, unsupported source entries or ambiguous observer/
+transport failures are unresolved, and confirmed candidate startup failures
+remain eligible non-successes. As in standalone V2, an unrelated unresolved
+case leaves partial measures blank without erasing a confirmed non-success.
 
 ## macOS setup and offline validation
 
@@ -95,27 +107,56 @@ reflects the additional operations. Both conditions use the same limits and
 one planned USD 7.50 batch allowance. These are planning values for review,
 and the batching guard does not provide a hard billed-cost cap.
 
-## Live execution after separate approval
+## Protected pilot after separate approval
 
 Use mini-SWE-agent **2.4.6**, **MiniMax M2.5** through Amazon Bedrock
-(`bedrock/converse/minimax.minimax-m2.5`), and **us-east-2** as in the original
-batch. Load the region and the Bedrock API key in the same terminal. This
-shell input is hidden and keeps the literal token out of shell history.
+(`bedrock/converse/minimax.minimax-m2.5`), and **us-east-2**. The exact pilot
+below schedules one Baseline and one Detailed run, under the same budgets.
+The seed controls order only. The combined USD 1.50 allowance is a planning
+estimate, not a hard billing cap. Preview the command by omitting
+`--execute`; loading credentials is unnecessary for preview.
 
 ```zsh
 export AWS_REGION_NAME=us-east-2
 read -rs 'AWS_BEARER_TOKEN_BEDROCK?Bedrock API key: '
 printf '\n'
 export AWS_BEARER_TOKEN_BEDROCK
+
+pilot_dir=$(mktemp -d "${TMPDIR:-/tmp}/agentic-slack-lifecycle-pilot.XXXXXXXX")
+python -B -m agent.batch --tasks lifecycle --variants baseline detailed \
+  --pilot --runs-dir "$pilot_dir" --repeats 1 --order-seed 42 \
+  --timeout 900 --test-timeout 60 --cost-limit 0.75 --max-calls 45 \
+  --max-repairs 2 --total-cost-limit 1.50 --execute
+
+unset AWS_BEARER_TOKEN_BEDROCK
 ```
 
-After approval, add `--execute` to the preview command. The existing batch
-guard stops on its configured Runner/infrastructure statuses or incomplete
-cost accounting. Review a stopped manifest before scheduling any approved
-replacement. The batch records source hashes and preserves the actual
-schedule and per-run accounting. Do not put the API key in a source file
-or run artifact. Model access, provider authentication and billing have not
-been verified live by this offline preparation.
+The pilot manifest and every run are marked ineligible for formal benchmark
+aggregation. The batch may stop before the second run on a Runner error,
+incomplete accounting, or its existing budget guard. Keep the original
+record and review the cause. This pilot is an operational check of the two
+complete workflows. A pair cannot identify the effect of feedback or support
+an effectiveness conclusion, and a repair occurs only following a natural
+development-check failure.
+
+Integrated launches allow only the specified Starter files and, for Detailed,
+the one public check. Candidate shells and development pytest use an
+allowlisted environment and a scratch home. The provider worker alone
+receives the Bedrock bearer token and model region. Its default config home
+is separate, with dotenv loading disabled. Shell observations and provider
+or test output are scrubbed for the literal active token, and serialized
+trajectories are scrubbed before writing. A literal credential marker in the
+candidate workspace stops scoring handoff and suppresses subsequent snapshots
+and diffs. Keep that failed local workspace private for incident review.
+
+This is accidental-disclosure protection on a trusted POSIX host. Commands
+still run with the same OS identity. They can deliberately traverse the
+filesystem, reach the network, or inspect accessible processes, and literal
+redaction does not cover transformed secrets. Keep personal credentials
+and held-out data out of the execution account's accessible files. For a
+strict holdout, use a separate execution checkout or VM with only the public
+Runner, Starter, inputs and Detailed checks. This offline preparation did
+not verify live model access, authentication, or billing.
 
 ## Snapshot and review workflow
 
@@ -151,6 +192,7 @@ submission, time, calls, cost and repair counts. A repair-stage comparison
 is paired descriptive evidence, since repair depends on observed failures
 and remaining budget.
 
-Before generation, approve and pin this task contract, case inventory,
+The [review configuration](review_config.json) records source hashes, exact case mappings,
+and validation commands. Before generation, approve and pin this task contract, case inventory,
 environment, budget and failure-accounting rules. The tests exercise
 bounded SQLite and HTTP behavior, without a formal proof or a latency SLA.

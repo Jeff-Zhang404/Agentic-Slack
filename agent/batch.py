@@ -13,8 +13,10 @@ from uuid import uuid4
 
 if __package__:
     from . import run as runner
+    from .protected_env import CHECK_FILES, STARTER_FILES, check_inputs, redact, TOKEN_ENV
 else:
     import run as runner
+    from protected_env import CHECK_FILES, STARTER_FILES, check_inputs, redact, TOKEN_ENV
 
 
 TEST_FILES = {"create_channel": "test_channels.py", "post_message": "test_messages.py"}
@@ -40,6 +42,7 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--max-calls", type=runner.positive_integer, default=30)
     result.add_argument("--max-repairs", type=int, choices=[0, 1, 2], default=2)
     result.add_argument("--execute", action="store_true", help="Start paid runs; default only previews the schedule")
+    result.add_argument("--pilot", action="store_true", help="Separate two-run lifecycle pilot")
     return result
 
 
@@ -59,11 +62,16 @@ def make_plan(args: argparse.Namespace) -> dict:
     integrated = INTEGRATED_TASK in args.tasks
     if integrated and (args.tasks != [INTEGRATED_TASK] or set(args.variants) != {"baseline", "detailed"}):
         raise ValueError("Use --tasks lifecycle --variants baseline detailed as a separate balanced batch")
+    if args.pilot and (not integrated or args.repeats != 1):
+        raise ValueError("--pilot requires the lifecycle task with exactly one repeat")
     starter = repository / ("starter_lifecycle" if integrated else "starter_app")
     checks = repository / ("checks/integrated" if integrated else "checks/dev")
     test_files = {INTEGRATED_TASK: INTEGRATED_TEST} if integrated else TEST_FILES
     if not starter.is_dir():
         raise ValueError(f"Missing Starter directory: {starter.name}")
+    if integrated:
+        check_inputs(starter, STARTER_FILES)
+        check_inputs(checks, CHECK_FILES)
     conditions = []
     for task in args.tasks:
         for variant in args.variants:
@@ -82,7 +90,8 @@ def make_plan(args: argparse.Namespace) -> dict:
         block = [dict(condition, repeat=repeat, status="pending") for condition in conditions]
         generator.shuffle(block)
         schedule.extend(block)
-    output_root = (args.runs_dir or repository / "runs/batches").resolve()
+    default_output = repository / ("runs/lifecycle-pilot" if args.pilot else "runs/batches")
+    output_root = (args.runs_dir or default_output).resolve()
     for protected in [starter.resolve(), checks.resolve(), (repository / "specs").resolve()]:
         if output_root == protected or output_root.is_relative_to(protected):
             raise ValueError("Batch output must be outside Starter, Specs, and development checks")
@@ -94,7 +103,7 @@ def make_plan(args: argparse.Namespace) -> dict:
         "checks_sha256": runner.source_hash(runner.snapshot(checks)) if any(c["mode"] == "structured" for c in conditions) else None,
         "runner_files_sha256": {
             name: hashlib.sha256((repository / "agent" / name).read_bytes()).hexdigest()
-            for name in ["run.py", "adapter.py", "windows_env.py"]
+            for name in ["run.py", "adapter.py", "windows_env.py"] + (["protected_env.py"] if integrated else [])
         },
         "order_seed": args.order_seed, "repeats": args.repeats,
         "conditions": len(conditions), "trials": schedule,
@@ -104,12 +113,16 @@ def make_plan(args: argparse.Namespace) -> dict:
             "structured_max_repairs": args.max_repairs, "baseline_max_repairs": 0,
         },
         "total_estimated_cost_limit_usd": args.total_cost_limit,
-        **({"capture_snapshots": True, "test_files": test_files} if integrated else {}),
+        **({"capture_snapshots": True, "test_files": test_files, "protected_tools": True} if integrated else {}),
+        **({"batch_kind": "pilot", "benchmark_eligible": False} if args.pilot else {}),
     }
 
 
 def check_frozen_inputs(plan: dict, trial: dict) -> None:
     """Stop execution if the selected input, common source, tests, or Runner changed."""
+    if plan.get("protected_tools"):
+        check_inputs(Path(plan["starter"]), STARTER_FILES)
+        check_inputs(Path(plan["checks"]), CHECK_FILES)
     if text_hash(Path(trial["input_path"])) != trial["input_sha256"]:
         raise ValueError("Task input changed after the batch was planned")
     if runner.source_hash(runner.snapshot(Path(plan["starter"]))) != plan["starter_sha256"]:
@@ -150,6 +163,8 @@ def execute_batch(args: argparse.Namespace, plan: dict) -> tuple[int, Path]:
                 "--test-timeout", str(args.test_timeout), "--cost-limit", str(args.cost_limit),
                 "--max-calls", str(args.max_calls), "--max-repairs", str(args.max_repairs),
             ]
+            if state.get("batch_kind") == "pilot":
+                command.append("--pilot")
             if state.get("capture_snapshots"):
                 command.append("--capture-snapshots")
             if trial["mode"] == "structured":
@@ -180,7 +195,7 @@ def execute_batch(args: argparse.Namespace, plan: dict) -> tuple[int, Path]:
         state["status"] = "interrupted"
     except (OSError, ValueError, KeyError, TypeError) as error:
         state["status"] = "error"
-        state["error"] = f"{type(error).__name__}: {error}"
+        state["error"] = redact(f"{type(error).__name__}: {error}", token)
     finally:
         state["finished_at"] = datetime.now(timezone.utc).isoformat()
         runner.save_log(manifest, state)
@@ -204,7 +219,7 @@ def main() -> int:
         print(f"Batch status: {state['status']}\nManifest: {manifest}")
         return code
     except (OSError, ValueError, KeyError) as error:
-        print(f"Batch setup failed: {error}", file=sys.stderr)
+        print(redact(f"Batch setup failed: {error}", os.getenv(TOKEN_ENV, "")), file=sys.stderr)
         return 2
 
 

@@ -11,7 +11,8 @@ SQLite database selected by `SLACK_DB_PATH`, retaining the Starter's
 `channels(id, name)` and `messages(id, channel_id, content)` tables.
 
 Let someone create a channel with `POST /channels` and JSON `{"name":"…"}`.
-Return its new `id` and saved `name`. Let them rename an existing channel with
+Return its new `id` and saved `name`, and reject a name already in use. Let them
+rename an existing channel with
 `PATCH /channels/{id}` and the same JSON field. Renaming must preserve the
 channel ID and its existing messages. Reject an exact name already held by
 another channel, and reject a rename to a missing channel.

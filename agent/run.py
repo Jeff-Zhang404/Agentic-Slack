@@ -19,8 +19,14 @@ from uuid import uuid4
 
 if __package__:
     from .adapter import MODEL, run_agent, run_process
+    from .protected_env import (
+        CHECK_FILES, STARTER_FILES, TOKEN_ENV, candidate_env, check_inputs, check_workspace, redact,
+    )
 else:
     from adapter import MODEL, run_agent, run_process
+    from protected_env import (
+        CHECK_FILES, STARTER_FILES, TOKEN_ENV, candidate_env, check_inputs, check_workspace, redact,
+    )
 
 
 # Copy application code; attach development checks separately for Structured.
@@ -145,6 +151,7 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--max-repairs", type=int, choices=[0, 1, 2], default=2)
     result.add_argument("--capture-snapshots", action="store_true",
                         help="Archive initial, repair, and final candidate sources")
+    result.add_argument("--pilot", action="store_true", help="Mark this run as ineligible for formal benchmarks")
     return result
 
 
@@ -158,6 +165,13 @@ def validate(args: argparse.Namespace) -> None:
     args.runs_dir = args.runs_dir.resolve()
     if not args.starter.is_dir() or not args.input.is_file():
         raise ValueError("--starter must be a directory and --input must be a file")
+    if args.task == "lifecycle":
+        if os.name != "posix":
+            raise ValueError("The protected lifecycle Runner requires macOS or another POSIX host")
+        check_inputs(args.starter, STARTER_FILES)
+        variant = "baseline" if args.mode == "baseline" else "detailed_single-file"
+        if args.input.name != f"lifecycle_{variant}.md":
+            raise ValueError("Use the lifecycle prompt for the selected workflow")
     if args.runs_dir == args.starter or args.runs_dir.is_relative_to(args.starter):
         raise ValueError("--runs-dir must be outside --starter")
     # Following a source link could copy scoring material into a run.
@@ -173,6 +187,8 @@ def validate(args: argparse.Namespace) -> None:
     if args.checks is None or args.test_file is None:
         raise ValueError("Structured requires --checks and --test-file")
     args.checks = args.checks.resolve(strict=True)
+    if args.task == "lifecycle":
+        check_inputs(args.checks, CHECK_FILES)
     test = (args.checks / args.test_file).resolve(strict=True)
     if not args.checks.is_dir() or not test.is_file() or not test.is_relative_to(args.checks):
         raise ValueError("--test-file must name a file inside --checks")
@@ -195,12 +211,16 @@ def run(args: argparse.Namespace) -> tuple[int, Path]:
     prompt = args.input.read_text(encoding="utf-8-sig")
     if not prompt.strip():
         raise ValueError("Input file is empty")
+    protected = args.task == "lifecycle"
+    secret = os.environ.get(TOKEN_ENV, "") if protected else ""
+    if secret and secret in prompt:
+        raise ValueError("Credential marker in task input")
     mini_version = importlib.metadata.version("mini-swe-agent")
     # Give each run its own folder for code, trajectories, and test output.
     timestamp = datetime.now(timezone.utc)
     run_id = timestamp.strftime("%Y%m%dT%H%M%SZ") + "-" + uuid4().hex[:12]
     run_dir = args.runs_dir / run_id
-    run_dir.mkdir(parents=True, exist_ok=False)
+    run_dir.mkdir(mode=0o700 if protected else 0o777, parents=True, exist_ok=False)
     workspace = run_dir / "workspace"
     log_path = run_dir / "log.json"
     started = time.monotonic()
@@ -228,12 +248,17 @@ def run(args: argparse.Namespace) -> tuple[int, Path]:
         "estimated_cost_usd": 0, "model_calls": 0, "attempts": [],
         "cost_accounting_complete": True,
     }
+    if protected:
+        log["execution"] = "protected local tools with credential-free environment; no OS sandbox"
+    if args.pilot:
+        log.update(run_kind="pilot", benchmark_eligible=False)
     if args.capture_snapshots:
         log["snapshots"] = []
     save_log(log_path, log)
     try:
         # Preserve the starter and record its contents for the final code diff.
         shutil.copytree(args.starter, workspace, ignore=ignore_files)
+        check_workspace(workspace, secret)
         before = snapshot(workspace)
         log["starter_sha256"] = source_hash(before)
         (run_dir / "input.md").write_text(prompt, encoding="utf-8")
@@ -242,6 +267,7 @@ def run(args: argparse.Namespace) -> tuple[int, Path]:
         if args.mode == "structured":
             # Remember the original checks so edited tests cannot produce a pass.
             shutil.copytree(args.checks, checks_root, ignore=ignore_files)
+            check_workspace(workspace, secret)
             expected_checks = snapshot(checks_root)
             log["checks_sha256"] = source_hash(expected_checks)
         max_attempts = 1 + log["budget"]["max_repairs"]
@@ -273,7 +299,9 @@ def run(args: argparse.Namespace) -> tuple[int, Path]:
                 task, workspace, trajectory, unattended=True,
                 cost_limit=cost_left, max_calls=calls_left,
                 timeout=remaining, output=agent_output, region=log["region"],
+                **({"protected": True} if protected else {}),
             )
+            check_workspace(workspace, secret)
             if args.capture_snapshots:
                 stage = "initial" if index == 0 else f"repair-{index}"
                 entry = capture_candidate(run_dir, workspace, stage)
@@ -313,7 +341,7 @@ def run(args: argparse.Namespace) -> tuple[int, Path]:
             # Structured runs test the generated code after each submission.
             check_output = run_dir / f"checks-{index}.txt"
             command = [sys.executable, "-m", "pytest", f"checks/dev/{args.test_file}", "-q"]
-            check_env = os.environ.copy()
+            check_env = candidate_env(run_dir / "tool-home") if protected else os.environ.copy()
             check_env["PYTHONIOENCODING"] = "utf-8"
             check_env["PYTHONDONTWRITEBYTECODE"] = "1"
             attempt["check_command"] = command
@@ -323,7 +351,9 @@ def run(args: argparse.Namespace) -> tuple[int, Path]:
             code = run_process(
                 command, workspace, output=check_output,
                 timeout=min(remaining, args.test_timeout), unattended=True, env=check_env,
+                **({"secret": secret} if protected else {}),
             )
+            check_workspace(workspace, secret)
             attempt["check_exit_code"] = code
             if code == 0:
                 log["status"] = attempt["status"] = "dev_passed"
@@ -352,11 +382,19 @@ def run(args: argparse.Namespace) -> tuple[int, Path]:
         log["human_interventions"] += 1
     except Exception as error:
         log["status"] = "error"
-        log["error"] = f"{type(error).__name__}: {error}"
+        log["error"] = redact(f"{type(error).__name__}: {error}", secret)
     finally:
         # Save final changes and status even after a timeout or execution error.
         try:
-            if workspace.exists():
+            safe_workspace = workspace.exists()
+            if safe_workspace and secret:
+                try:
+                    check_workspace(workspace, secret)
+                except (OSError, ValueError) as error:
+                    safe_workspace = False
+                    log["status"] = "error"
+                    log["artifact_guard"] = redact(str(error), secret)
+            if safe_workspace:
                 if args.capture_snapshots:
                     try:
                         entry = capture_candidate(run_dir, workspace, "final")
