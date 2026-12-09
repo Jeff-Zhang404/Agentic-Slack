@@ -1,0 +1,389 @@
+{
+  "protocol": "post-hoc functional evaluation v1",
+  "suite_sha256": "a5a34fea45ada5883362b8c7cf76c4cd75c0f77a1cdd15d15529eaa3ef9a2685",
+  "batch_id": "20261128T175509Z-dc1d5b372d2a",
+  "runs": [
+    {
+      "run_id": "20261128T175509Z-10263ab4aaa6",
+      "task": "post_message",
+      "workflow": "baseline",
+      "repeat": 1,
+      "runner_status": "submitted",
+      "original": {
+        "status": "scored",
+        "evaluation_id": "7048257a84f9dab434e1de964dbb6a919fcdc8c2bfb94c13dcb094b65ce19205",
+        "passed": 4,
+        "total": 16
+      },
+      "functional": {
+        "status": "scored",
+        "passed": 14,
+        "total": 14,
+        "failed_cases": {}
+      }
+    },
+    {
+      "run_id": "20261128T175557Z-b7223124a9b3",
+      "task": "create_channel",
+      "workflow": "detailed",
+      "repeat": 1,
+      "runner_status": "dev_passed",
+      "original": {
+        "status": "scored",
+        "evaluation_id": "7048257a84f9dab434e1de964dbb6a919fcdc8c2bfb94c13dcb094b65ce19205",
+        "passed": 11,
+        "total": 11
+      },
+      "functional": {
+        "status": "scored",
+        "passed": 10,
+        "total": 10,
+        "failed_cases": {}
+      }
+    },
+    {
+      "run_id": "20261128T175658Z-3d0ca337e739",
+      "task": "post_message",
+      "workflow": "detailed",
+      "repeat": 1,
+      "runner_status": "dev_passed",
+      "original": {
+        "status": "scored",
+        "evaluation_id": "7048257a84f9dab434e1de964dbb6a919fcdc8c2bfb94c13dcb094b65ce19205",
+        "passed": 16,
+        "total": 16
+      },
+      "functional": {
+        "status": "scored",
+        "passed": 14,
+        "total": 14,
+        "failed_cases": {}
+      }
+    },
+    {
+      "run_id": "20261128T175834Z-05309dba8dd6",
+      "task": "create_channel",
+      "workflow": "baseline",
+      "repeat": 1,
+      "runner_status": "submitted",
+      "original": {
+        "status": "scored",
+        "evaluation_id": "7048257a84f9dab434e1de964dbb6a919fcdc8c2bfb94c13dcb094b65ce19205",
+        "passed": 3,
+        "total": 11
+      },
+      "functional": {
+        "status": "scored",
+        "passed": 10,
+        "total": 10,
+        "failed_cases": {}
+      }
+    },
+    {
+      "run_id": "20261128T175919Z-c77fd7daa254",
+      "task": "post_message",
+      "workflow": "detailed",
+      "repeat": 2,
+      "runner_status": "dev_passed",
+      "original": {
+        "status": "scored",
+        "evaluation_id": "7048257a84f9dab434e1de964dbb6a919fcdc8c2bfb94c13dcb094b65ce19205",
+        "passed": 16,
+        "total": 16
+      },
+      "functional": {
+        "status": "scored",
+        "passed": 14,
+        "total": 14,
+        "failed_cases": {}
+      }
+    },
+    {
+      "run_id": "20261128T180030Z-e307bb0f142d",
+      "task": "post_message",
+      "workflow": "baseline",
+      "repeat": 2,
+      "runner_status": "submitted",
+      "original": {
+        "status": "scored",
+        "evaluation_id": "7048257a84f9dab434e1de964dbb6a919fcdc8c2bfb94c13dcb094b65ce19205",
+        "passed": 5,
+        "total": 16
+      },
+      "functional": {
+        "status": "scored",
+        "passed": 14,
+        "total": 14,
+        "failed_cases": {}
+      }
+    },
+    {
+      "run_id": "20261128T180130Z-13e589d7451d",
+      "task": "create_channel",
+      "workflow": "baseline",
+      "repeat": 2,
+      "runner_status": "submitted",
+      "original": {
+        "status": "scored",
+        "evaluation_id": "7048257a84f9dab434e1de964dbb6a919fcdc8c2bfb94c13dcb094b65ce19205",
+        "passed": 3,
+        "total": 11
+      },
+      "functional": {
+        "status": "scored",
+        "passed": 10,
+        "total": 10,
+        "failed_cases": {}
+      }
+    },
+    {
+      "run_id": "20261128T180242Z-7ed6c39a3597",
+      "task": "create_channel",
+      "workflow": "detailed",
+      "repeat": 2,
+      "runner_status": "dev_passed",
+      "original": {
+        "status": "scored",
+        "evaluation_id": "7048257a84f9dab434e1de964dbb6a919fcdc8c2bfb94c13dcb094b65ce19205",
+        "passed": 11,
+        "total": 11
+      },
+      "functional": {
+        "status": "scored",
+        "passed": 10,
+        "total": 10,
+        "failed_cases": {}
+      }
+    },
+    {
+      "run_id": "20261128T180342Z-4b827f39792d",
+      "task": "create_channel",
+      "workflow": "detailed",
+      "repeat": 3,
+      "runner_status": "dev_passed",
+      "original": {
+        "status": "scored",
+        "evaluation_id": "7048257a84f9dab434e1de964dbb6a919fcdc8c2bfb94c13dcb094b65ce19205",
+        "passed": 11,
+        "total": 11
+      },
+      "functional": {
+        "status": "scored",
+        "passed": 10,
+        "total": 10,
+        "failed_cases": {}
+      }
+    },
+    {
+      "run_id": "20261128T180435Z-ddf6df35a917",
+      "task": "post_message",
+      "workflow": "detailed",
+      "repeat": 3,
+      "runner_status": "dev_passed",
+      "original": {
+        "status": "scored",
+        "evaluation_id": "7048257a84f9dab434e1de964dbb6a919fcdc8c2bfb94c13dcb094b65ce19205",
+        "passed": 16,
+        "total": 16
+      },
+      "functional": {
+        "status": "scored",
+        "passed": 14,
+        "total": 14,
+        "failed_cases": {}
+      }
+    },
+    {
+      "run_id": "20261128T180542Z-5ca15e4e72ce",
+      "task": "post_message",
+      "workflow": "baseline",
+      "repeat": 3,
+      "runner_status": "timeout",
+      "original": {
+        "status": "review",
+        "evaluation_id": "7048257a84f9dab434e1de964dbb6a919fcdc8c2bfb94c13dcb094b65ce19205",
+        "passed": null,
+        "total": null
+      },
+      "functional": {
+        "status": "review",
+        "passed": null,
+        "total": null,
+        "reason": "test_health: failed on setup with \"Failed: Expected a callable main.app from the candidate workspace\""
+      }
+    },
+    {
+      "run_id": "20261128T182756Z-fdc57734dab1",
+      "task": "create_channel",
+      "workflow": "baseline",
+      "repeat": 3,
+      "runner_status": "submitted",
+      "original": {
+        "status": "scored",
+        "evaluation_id": "7048257a84f9dab434e1de964dbb6a919fcdc8c2bfb94c13dcb094b65ce19205",
+        "passed": 4,
+        "total": 11
+      },
+      "functional": {
+        "status": "scored",
+        "passed": 10,
+        "total": 10,
+        "failed_cases": {}
+      }
+    },
+    {
+      "run_id": "20261128T182906Z-75de8cf1bcda",
+      "task": "create_channel",
+      "workflow": "detailed",
+      "repeat": 4,
+      "runner_status": "dev_passed",
+      "original": {
+        "status": "scored",
+        "evaluation_id": "7048257a84f9dab434e1de964dbb6a919fcdc8c2bfb94c13dcb094b65ce19205",
+        "passed": 11,
+        "total": 11
+      },
+      "functional": {
+        "status": "scored",
+        "passed": 10,
+        "total": 10,
+        "failed_cases": {}
+      }
+    },
+    {
+      "run_id": "20261128T183023Z-b9b9c8ff4de5",
+      "task": "post_message",
+      "workflow": "baseline",
+      "repeat": 4,
+      "runner_status": "budget_exhausted",
+      "original": {
+        "status": "scored",
+        "evaluation_id": "7048257a84f9dab434e1de964dbb6a919fcdc8c2bfb94c13dcb094b65ce19205",
+        "passed": 4,
+        "total": 16
+      },
+      "functional": {
+        "status": "scored",
+        "passed": 14,
+        "total": 14,
+        "failed_cases": {}
+      }
+    },
+    {
+      "run_id": "20261128T183136Z-708e731134dd",
+      "task": "create_channel",
+      "workflow": "baseline",
+      "repeat": 4,
+      "runner_status": "submitted",
+      "original": {
+        "status": "scored",
+        "evaluation_id": "7048257a84f9dab434e1de964dbb6a919fcdc8c2bfb94c13dcb094b65ce19205",
+        "passed": 6,
+        "total": 11
+      },
+      "functional": {
+        "status": "scored",
+        "passed": 9,
+        "total": 10,
+        "failed_cases": {
+          "test_invalid_name[non-string]": "AssertionError: 201: {\"id\":63,\"name\":\"73\"}\nassert 201 in {400, 422}\n +  where 201 = <Response [201 Created]>.status_code"
+        }
+      }
+    },
+    {
+      "run_id": "20261128T183302Z-7ae08c8c39db",
+      "task": "post_message",
+      "workflow": "detailed",
+      "repeat": 4,
+      "runner_status": "dev_passed",
+      "original": {
+        "status": "scored",
+        "evaluation_id": "7048257a84f9dab434e1de964dbb6a919fcdc8c2bfb94c13dcb094b65ce19205",
+        "passed": 16,
+        "total": 16
+      },
+      "functional": {
+        "status": "scored",
+        "passed": 14,
+        "total": 14,
+        "failed_cases": {}
+      }
+    },
+    {
+      "run_id": "20261128T183425Z-47298607b314",
+      "task": "create_channel",
+      "workflow": "detailed",
+      "repeat": 5,
+      "runner_status": "dev_passed",
+      "original": {
+        "status": "scored",
+        "evaluation_id": "7048257a84f9dab434e1de964dbb6a919fcdc8c2bfb94c13dcb094b65ce19205",
+        "passed": 11,
+        "total": 11
+      },
+      "functional": {
+        "status": "scored",
+        "passed": 10,
+        "total": 10,
+        "failed_cases": {}
+      }
+    },
+    {
+      "run_id": "20261128T183611Z-0151999c27df",
+      "task": "post_message",
+      "workflow": "baseline",
+      "repeat": 5,
+      "runner_status": "budget_exhausted",
+      "original": {
+        "status": "scored",
+        "evaluation_id": "7048257a84f9dab434e1de964dbb6a919fcdc8c2bfb94c13dcb094b65ce19205",
+        "passed": 4,
+        "total": 16
+      },
+      "functional": {
+        "status": "scored",
+        "passed": 14,
+        "total": 14,
+        "failed_cases": {}
+      }
+    },
+    {
+      "run_id": "20261128T183755Z-c2741c645603",
+      "task": "post_message",
+      "workflow": "detailed",
+      "repeat": 5,
+      "runner_status": "dev_passed",
+      "original": {
+        "status": "scored",
+        "evaluation_id": "7048257a84f9dab434e1de964dbb6a919fcdc8c2bfb94c13dcb094b65ce19205",
+        "passed": 16,
+        "total": 16
+      },
+      "functional": {
+        "status": "scored",
+        "passed": 14,
+        "total": 14,
+        "failed_cases": {}
+      }
+    },
+    {
+      "run_id": "20261128T183917Z-f26832bb72c5",
+      "task": "create_channel",
+      "workflow": "baseline",
+      "repeat": 5,
+      "runner_status": "submitted",
+      "original": {
+        "status": "scored",
+        "evaluation_id": "7048257a84f9dab434e1de964dbb6a919fcdc8c2bfb94c13dcb094b65ce19205",
+        "passed": 3,
+        "total": 11
+      },
+      "functional": {
+        "status": "scored",
+        "passed": 10,
+        "total": 10,
+        "failed_cases": {}
+      }
+    }
+  ]
+}
