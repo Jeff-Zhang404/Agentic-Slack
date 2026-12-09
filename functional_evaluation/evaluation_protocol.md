@@ -1,94 +1,142 @@
-# Prospective functional evaluation protocol
+# V2 standalone functional evaluation protocol
 
-**Status:** Draft, pending review and freeze. This document specifies an empirical oracle for the [shared requirements](requirements.md). It makes no claim of formal verification.
+**Status:** Implemented draft pending independent review and freeze. The
+[requirements](requirements.md), [metrics](metrics.md) and
+[manifest](v2/manifest.json) form the review package.
 
-## Study design
+## Comparison and independence
 
-The experimental unit is one independent generation attempt on one task under one workflow. Baseline receives a direct natural-language task. Detailed receives a structured specification with an automated development-check and repair loop. Give both workflows the same approved interaction contract and mandatory requirements. Neither receives held-out fixtures, assertions, or feedback from the functional oracle. Detailed-only guidance belongs in its input and is tracked separately from the shared score.
+Baseline uses direct natural-language prompting. Detailed uses structured
+specification, development-test feedback and repair. Before generation, publish
+the same shared mandatory contract to both workflows. Keep the held-out
+fixtures, reference implementations, mutation definitions, and scoring
+assertions outside Agent inputs. Preserve the same Starter, model, agent,
+environment, run-order plan and overall budget across conditions. Differences
+in prompting and feedback are properties of the compared workflows.
 
-For each profile, freeze the task and fixture distribution, Starter, agent, model, dependencies, platform, total generation budget, eligible repair count, repeat count, seeds where supported, and run-order schedule. Use fresh workspaces, equal attempt counts, and the same held-out oracle. Counterbalance or randomize order with a recorded seed. Hide condition labels from scoring and from failure adjudication where practical. The oracle must not branch on workflow, Runner status, or conformance to Detailed-only instructions.
+V2 implements only standalone Create Channel and Post Message. It contains no
+integrated stateful task or archive-replay command. Neither the oracle nor its
+fixtures read workflow labels, existing scores, or Runner completion status.
+Any optional Runner metadata is attached after scoring for provenance only.
 
-## Oracle and observation
+## Observation and checkpoints
 
-For a valid operation, the Hoare-inspired claim is `{P(S, a) ∧ I(S)} a {Q(S, a, S', r) ∧ I(S')}`. For rejection, choose an input with a deliberately false success precondition, expect a relevant rejection, and require `S' = S`. The oracle implements these predicates using the [state definitions and requirement IDs](requirements.md#state-model). It never derives an expected result from the candidate, except to bind a returned identifier after verifying its freshness, identity and persisted row.
+The acceptance condition is Hoare-inspired. Given a valid fixture satisfying
+`P(S, a) ∧ I(S)`, require the documented state and response postconditions and
+`I(S')`. Rejection scenarios deliberately violate one relevant precondition,
+and require a rejection plus equal committed state. This is empirical checking
+at selected boundaries.
 
-1. Start a disposable copy of a trusted candidate with a fresh, known database. Seed through the evaluation harness as needed, independently of the candidate's business APIs. Keep an unrelated channel and message as sentinels. Hold the schema and initial state fixed for a case across workflows.
-2. Confirm readiness and read the full shared table projections through a separate SQLite connection. Compare initial state with the fixture. Observe the request and response without following redirects or substituting the evaluator's own mutations.
-3. Read committed rows again. Compare the complete maps with the predicted delta and check integrity, stable identities and associations, field fidelity, and unchanged unrelated rows. Interpret the response separately. A pass requires both the response and state predicates.
-4. In a sequence, assert every checkpoint before using its verified bindings in the next operation. After an unexpected transition, record that step as failed and dependent checkpoints as blocked. Run independent cases in their own fixtures. Do not infer a later success from final state alone.
-5. For restart tests, shut down the application process, start a fresh process against the same file without reseeding, check health, compare the committed maps to the last expected state, then exercise another operation. Startup must neither erase rows nor restore a deleted row. Invariants are observed at fixture, response and restart boundaries only.
+- [Interaction adapter](v2/adapter.py) starts a new Python process and uses a
+  [stdio bridge](v2/worker.py) with an in-process ASGI client in that child.
+  No HTTP port, Agent Runner, or model is needed. Candidate imports occur only
+  after `SLACK_DB_PATH` has been set. Each case uses a disposable source copy,
+  fresh database, and lifespan. The restart checkpoint closes that process and
+  opens a different process on the same file, without reseeding or recopying.
+- [Observer and oracle](v2/oracle.py) read both complete business projections
+  through a separate read-only SQLite connection. The oracle verifies every
+  observed post-state and frame and checks response data independently.
+  Before a dependent request, current state must still match the prior observed
+  state. The evaluator seeds unrelated data to detect accidental writes.
+- [Scenarios](v2/scenarios.py) contain the exact fixture IDs, request payloads,
+  transition expectations and reasons. Independent operation cases diagnose
+  bad input handling. Short sequences check repeated successful operations,
+  recovery after rejection, and restart. Failure blocks downstream steps in
+  that case. Separate cases still execute against their own fixtures.
+- [Scoring](v2/score.py) writes case and step outcomes, the request, response,
+  expected/before/after states where available, requirement verdicts, scoring
+  version and code hashes. All cases and runtime choices are task-specific but
+  identical across workflows. Output is local and can include candidate data.
 
 ## Response semantics
 
-Use a deterministic, public acceptance policy. The freeze manifest must identify the accepted semantic categories, decision rules and representative accepted and rejected examples. No matching by free-text similarity, candidate source inspection or LLM judgment is allowed.
-
-| Expected outcome | Required response evidence | State evidence |
-| --- | --- | --- |
-| Completed operation | A synchronous HTTP success consistent with the operation, with the information required by the shared contract. A body can include extra fields. An explicit pending or failure result, redirect, unrelated partial response, or absent required identity is insufficient. A permitted empty update/delete acknowledgement is acceptable. | Exactly the specified committed delta. |
-| Invalid input | A client rejection attributable to payload or identifier validation. Evidence can include the semantics of a validation response such as a structured framework validation error, or a published machine-readable cause indicating invalid input. | Entire observed state is unchanged. |
-| Already used name | A client rejection attributable to a name conflict. A conflict status can supply the cause when the route is established. A generic client rejection needs recognizable conflict evidence under the frozen policy. | Name ownership and all other rows are unchanged. |
-| Missing or wrong parent/target | A client rejection attributable to resource absence or association. A resource error can use missing-resource semantics or a published machine-readable cause. A wrong-channel request may conceal the message as missing. | Neither the target nor unrelated resources change. |
-| Operational or unrelated error | Timeout, exception, transport error, server error, placeholder, auth error, unsupported method or media type for a supported request, and missing route. These are never business rejections. | Unchanged state cannot compensate. |
-
-Before attributing a rejection, exercise the same method and route template with a valid request in a companion fixture, or establish it via a verified earlier successful step. This route witness is available independently of the negative case result. A generic router response indistinguishable from the unknown-route control is insufficient for a missing-resource assertion, even if another route works. For ambiguous generic responses, the prospective contract must document the accepted machine-readable indication of cause. The proposed minimal fallback is a JSON `error.kind` of `invalid_input`, `conflict`, or `not_found`. This fallback and any alternate recognized signal must be published to both workflows and frozen before generation. The exact status is not graded as long as its semantics are consistent with the outcome. Rejection cases vary one source of invalidity at a time. Compound errors do not establish a required validation order.
-
-## Levels and scenario inventory
-
-Stable case IDs below are scenario families. Before freeze, enumerate each fixture and parameterized member, its checkpoints, and the exact requirement IDs for which it supplies mandatory evidence. A scenario passes only if all its registered checkpoints pass. Keep independent operation evidence even when the integrated sequence is blocked.
-
-| Level | Scenario family | Intended evidence |
-| --- | --- | --- |
-| Operation | `OP-CC` | Create in seeded state, reject an independently seeded duplicate, reject each published invalid name/body class. Covers CC-01 to CC-03. |
-| Operation | `OP-PM` | Post to two fixture channels in independent cases; reject a valid request for an absent channel; reject each invalid content/body class; post identical text twice and check both commits. Covers PM-01 to PM-04. |
-| Operation | `OP-RC` | Rename a seeded channel with messages, preserving its ID and existing message associations; reject an absent channel, conflict, or invalid input. Covers RC-01 and RC-02. |
-| Operation | `OP-EM` | Edit a seeded message; reject absent/wrong-parent targets and invalid input. Verify sibling messages and channels. Covers EM-01 and EM-02. |
-| Operation | `OP-DM` | Delete a seeded message; reject absent/wrong-parent targets; try editing a deleted target in a separate delete-then-edit case. Covers DM-01 and DM-02. |
-| Sequence | `SEQ-LIFECYCLE` | From sentinel state, create a channel, post two messages using its returned ID, rename it, post again under the same ID, edit one earlier message using its returned ID, delete a different message, then verify rejection of editing the deleted ID before any further create. Verify response, committed delta and invariants after every step. Covers SEQ-01 and SYS-02. |
-| Sequence | `SEQ-REJECT-CONTINUE` | Attempt a rename collision and wrong-channel edit/delete, interleaved with valid mutations. Check unchanged state after each rejection and successful progress afterward. Covers SEQ-01 and SYS-02. |
-| System | `SYS-HEALTH`, `SYS-RESTART` | Health before and after mutations; restart on the same database and verify live rows, edits and deletions. Standalone Create persists a channel; standalone Post persists a message in a fixture channel. Integrated restart continues a checked lifecycle with a valid post and verifies the next delta. Covers SYS-01 to SYS-03 and, for Integrated, SEQ-01. |
-
-Example Integrated fixture uses a sentinel channel and message, a fresh channel named `Field notes`, a rename to `Field archive`, and accepted text such as decoded `" café  notes\n"` with its boundary whitespace. Let the oracle bind the returned channel and message IDs. After rename, existing messages still belong to that ID. After edit, only the designated message content differs. After delete, the designated message is absent, the edited one and the sentinels are intact, and restart preserves that state. The frozen manifest will supply literal fixtures, sequencing, and expected deltas and evidence at every checkpoint.
-
-## Protocol validation before use
-
-Build controls from the published contract without consulting archived candidate outcomes. Run the entire suite against two independent correct reference implementations in disposable workspaces: one with conventional status/ID choices and one varying accepted status codes, using decimal-string IDs, choosing a different validation order, and using permitted empty acknowledgements. Both must pass all mandatory cases twice with identical normalized outcomes. Run the unimplemented Starter as a negative control. Its health checks can pass; business functionality must not receive a full pass.
-
-Construct one reproducible mutant per row from a versioned positive-control snapshot and record the mutation, command, fixture seed, expected detector IDs and observed outcomes. The identified checkpoint must fail; unrelated cases should still pass when the fault does not affect them.
-
-| Fault to inject | Required detector |
+| Expected result | Accepted evidence |
 | --- | --- |
-| Report success without committing; alter the returned ID or trim accepted message text | OP-CC or OP-PM success response and state evidence; EM-01 for edit fidelity. |
-| Accept duplicate name or mutate a sentinel on rejected input | CC-02 or RC-02 and SYS-02 state checks. |
-| Replace channel ID during rename or reparent/remove its messages | RC-01 and SEQ-LIFECYCLE rename checkpoint. |
-| Post or edit a message under the wrong channel, or edit it by ID while ignoring the parent | PM-01 or EM-02 association checks and the applicable sequence. |
-| Return success but delete the wrong message; resurrect a deleted row on restart | DM-01 and the delete checkpoint; SYS-RESTART for resurrection. |
-| Discard committed edits on startup; return a router 404 or a server error in place of a valid rejection | SYS-RESTART; response semantics and the independent route witness, respectively. |
-| Collapse repeated valid posts into one row; break health after a mutation | PM-04; SYS-HEALTH, respectively. |
-| Corrupt a state transition, then compensate before the sequence ends | The first incorrect intermediate checkpoint, even when the final map looks correct. |
+| Create or Post completed | HTTP 200 or 201 and the required resource representation, cross-checked against the single committed insert. A redirect, queued acknowledgement, empty body or server fault cannot meet this predicate. |
+| Ready service | HTTP 200 or 204 with unchanged business rows. |
+| Invalid payload | HTTP 400 or 422, unchanged rows, and a successful positive witness using the same method and literal path. |
+| Exact duplicate | HTTP 400, 409 or 422, unchanged rows, and the positive route witness. |
+| Missing channel | HTTP 400, 404 or 422, unchanged rows, and a successful witness to the identical URI when its target exists. The negative fixture omits that target, and uses otherwise valid input. |
 
-The frozen control manifest must pin each reference snapshot, each minimal
-mutation patch and its base hash, the profile, seed, evaluator command and
-arguments, and expected failing case/checkpoint IDs. A reviewer should be able
-to reconstruct each mutant from its reference, run the same frozen case list
-with fresh databases, and compare normalized evidence with the manifest. The
-reference applications must implement the public contract independently of the
-oracle's response classifier and expected-state calculation.
+These are sets of semantically relevant outcomes, rather than specified single
+status codes. The harness does not follow redirects and ignores rejection body
+format or text. It uses matched state and input contrasts to supply the semantic
+context. For example, the legitimate app-generated 404 can look identical to a
+router's generic 404, so the same literal path must have demonstrably worked
+with a valid fixture. A candidate returning errors on every request cannot
+earn credit for those rejections. If the reply and state would otherwise qualify
+but the route witness is unavailable, the rejection is blocked. A clearly
+incorrect response or database mutation still fails even without a witness.
+An auth or method error, unsupported media type for the supplied request,
+redirect, unrelated error code, or 5xx never qualifies.
 
-Use a clean copy for each replay. Save commands, runtime and dependency versions, fixture and source hashes, raw response evidence where safe, normalized results and deterministic failure classifications. Verify the harness errors on a deliberately broken fixture and distinguishes that from the candidate failing to import. These are planned controls. This documentation change does not implement or execute them.
+The witness rule trades some diagnostic credit for confidence that a rejection
+came from an available operation. Evidence is conditional on the test fixture
+and cannot establish intent, security properties, or behavior for all inputs.
+No grading depends on which validation was performed first.
 
-## Snapshots and run eligibility
+## Run the evaluator
 
-Capture an immutable source snapshot and hash at initial Agent handoff, before any development-check execution or diagnostic delivery. Capture each post-repair handoff at the same boundary, plus a final snapshot when the workflow stops. Record run ID, attempt index, stage, trigger, budget consumed, feedback exposure and completion or abort status. Baseline has the same initial/final recording convention. Keep no-repair attempts with a single observed handoff and link identical final content by hash. Never synthesize an independent repair observation or copy the final score back to a missing initial snapshot. Runner changes needed to implement these capture points are future work.
+Use Python 3.13 and the [manifest](v2/manifest.json)'s recorded dependencies
+for byte-comparable validation. Install FastAPI from the Starter requirements
+and the manifest's httpx and transitive versions in an isolated environment.
+The repository regression tests additionally require pytest and
+mini-swe-agent 2.4.6. From the repository root:
 
-Freeze and score these snapshots offline after generation ends. Use fresh database fixtures for each snapshot and mask stage and workflow where possible. Do not expose oracle scores to the Agent or use them to choose which snapshot is final. If budget exhaustion leaves a partial candidate, score the saved state, classify any attributable unusable candidate as a candidate failure, and flag the snapshot as partial. Compare initial to final within each workflow and adjacent stages within repaired runs; label these analyses separately from the primary final-workflow comparison.
+```sh
+python -B -m functional_evaluation.v2.score --candidate starter_app \
+  --task create_channel --output /tmp/slack-v2-starter.json
+python -B -m functional_evaluation.v2.score --summarize /tmp/slack-v2-starter.json
+```
 
-A missing or broken route, candidate import/lifespan failure reproduced under a working harness, incorrect state, or mismatch with the public interaction contract is a candidate failure. Confirm infrastructure incidents using independent controls and environment evidence. Do not infer infrastructure failure from a process exit code or timeout alone. Preserve original evidence, record adjudication and linked replacements, and use only a predeclared replacement policy. See [metrics and denominators](metrics.md#outcomes-and-adjudication).
+This example scores the unimplemented Starter as a synthetic negative
+control. Use a new output filename on each execution. To score a reviewable
+candidate, substitute its saved directory and assigned task. Supply
+`--run-log` only to annotate the report with selected Runner metadata.
 
-## Freeze and versioning
+## Validation and freeze
 
-1. Independently review and approve the shared contract, resolve or explicitly exclude open edge cases, and publish the public interaction and semantic rules to both workflows.
-2. Before any confirmatory generation, lock a versioned manifest with requirement IDs, case IDs, requirement-to-evidence mapping, fixture/seed plan, oracle and control hashes, acceptance aliases, fail/blocked rules, metrics, timeouts, snapshot stages, run plan and replacement criteria. Register those hashes without exposing held-out inputs or expected outputs to the Agent. Keep runnable controls and private cases accessible to independent reviewers.
-3. Freeze a successful control report and timestamp the manifest before candidate exposure. Changes that can alter scoring require a new version, new control validation, and a declared analysis plan. If a defect is found later, retain the original manifest/results and document the defect and affected scope. Apply any corrected version to all eligible runs symmetrically and label rescoring retrospective.
-4. Retain the archived strict-contract benchmark and functional v1 replay as separate historical outputs. Any replay under this protocol is retrospective, including Core scoring. Integrated requirements cannot be projected backward onto candidates developed for the two standalone tasks.
+Run the synthetic controls and compare the newly generated evidence summary
+and hashes to the [review manifest](v2/manifest.json).
 
-The study compares complete workflows. A paired score change after feedback can describe the observed repair trajectory, but does not establish what would have happened without feedback. Finite state observations cannot prove all executions correct or show transient invariants inside a request.
+```sh
+python -B -m functional_evaluation.v2.validate --check
+python -B -m pytest -q tests/starter tests/agent
+```
+
+The validation manifest pins both reference implementations and the exact
+mutation replacements, predicted detector cases, and observed outcomes. The
+controls exercise conventional status codes and an alternate implementation
+with model validation, 200 writes, decimal-string IDs and a 204 health
+response. Repeated correct-control runs must produce identical evidence.
+Faults cover persistence, resource identity, invalid input, duplicates,
+association, text fidelity, unrelated mutations, restart loss, bad rejection
+responses, unavailable routes and always-error applications. An injected
+filesystem fixture failure and unresolved process classification verify the
+denominator policy independently of candidate failures.
+
+The approval field remains pending independent review. Before confirmatory
+generation, approve the common requirements, resolve or exclude open cases,
+freeze the case and requirement mapping, source and fixture hashes, dependency
+environment, controls, timeout policy, run-order plan and exclusion policy.
+Publish only the approved public contract to both workflows. Tag or otherwise
+record the version and keep candidate-facing checks separate. Score-changing
+changes need a new version and renewed controls. Keep original evidence and
+apply any correction uniformly under a labeled retrospective analysis.
+
+## Future snapshot analysis
+
+Save an immutable initial candidate before executing development checks or
+delivering their output, plus versions after each repair and the final
+candidate. Record hashes, attempt IDs, whether feedback occurred and whether
+the snapshot is partial. Score each offline with a new fixture and no oracle
+feedback to the Agent. Reuse identical snapshot hashes for provenance but do
+not count them as additional runs. This phase leaves the Runner untouched and
+scores saved candidates only. The archived strict evaluator and functional v1
+scores remain separate. No archived candidates were inspected or replayed for
+V2 criteria or validation.
+
+Finite tests do not prove internal invariants, production reliability or
+security. Use only trusted candidate code: a disposable process and reduced
+environment are not an OS security sandbox. No latency SLA, concurrency,
+authorization, or new task complexity is part of V2.

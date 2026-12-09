@@ -1,83 +1,81 @@
-# Functional evaluation metrics
+# V2 metrics and failure accounting
 
-**Status:** Draft. Use these definitions with the frozen [protocol](evaluation_protocol.md)
-and the mandatory sets in [requirements](requirements.md). Report Core Create
-Channel, Core Post Message, and Integrated separately. Use the same frozen sets
-and denominator policy for Baseline and Detailed within each task/profile.
+Report Create Channel and Post Message separately, with the same fixed
+denominators within each task across workflows. The generation attempt, not
+the individual request, is the independent experimental unit.
 
-## Score units
+| Task | Mandatory requirements | Mandatory cases |
+| --- | ---: | ---: |
+| Create Channel | 6 | 12 |
+| Post Message | 7 | 13 |
 
-- **Checkpoint.** One response/state assertion at a defined boundary. For
-  reporting, record `pass`, `fail`, or `blocked` with a reason. The oracle may
-  record multiple assertions at a single checkpoint without creating extra cases.
-- **Test case.** One registered operation fixture, sequence, or system scenario.
-  A case passes only if all required checkpoints pass. A sequence is one case,
-  regardless of step count. Report checkpoint outcomes separately so early
-  failures do not hide where a sequence broke.
-- **Requirement.** One mandatory ID for the task/profile. It is complete only
-  when all evidence assigned to that ID in the frozen mapping passes. Partial
-  satisfaction is diagnostic. One case can supply evidence for multiple distinct
-  requirements, but each requirement appears once in the denominator. Only
-  applicable requirements enter the task's frozen mapping.
-- **Run and snapshot.** One independent workflow attempt is the replication
-  unit. Initial, repaired, and final snapshots belong to that run. Repeated
-  requests, cases, and repair stages do not add experimental replicates.
+The [manifest](v2/manifest.json) contains the exact requirement-to-case mapping.
+A normal requirement is complete only when all mapped cases pass. SYS-02 uses
+the invariant observations at every planned checkpoint, separately from
+response success and state delta. A case with a bad response can still supply
+an observed passing invariant. A missing observation cannot. A case passes
+only when all its checkpoints pass. A sequence is one case and still exposes
+individual checkpoints for diagnosis. Multiple cases mapped to one requirement
+never increase that requirement's weight.
 
-## Primary and secondary rates
+## Reported rates
 
-| Metric | Definition | Reporting |
-| --- | --- | --- |
-| **Full Task Success Rate (FTSR)** | Final full-pass attempts divided by all eligible attempts. A full pass requires every mandatory requirement and every registered mandatory case to pass, including the applicable sequence and system gates. | Primary workflow comparison. Show numerator/denominator by task/profile and workflow. An eligible run with no usable final candidate is not a full pass. |
-| **Requirement Completion Rate (RCR)** | For a scored snapshot, completed mandatory requirement IDs divided by the fixed number of applicable mandatory IDs. | Report per run, then mean and median across eligible scored final attempts. Give an operation, sequence, or system breakdown where useful. |
-| **Test Case Pass Rate (TCPR)** | For a scored snapshot, passing mandatory cases divided by the fixed number of scheduled mandatory cases. | Report per run and summarize by workflow and level. Identify cases and checkpoint failures separately. Parameterized inputs contribute individual cases only if individually registered before freeze. |
+- **Full Task Success Rate (FTSR)** is the primary outcome. Divide attempts
+  whose final candidate passes every mandatory requirement and case by all
+  eligible attempts. Include unresolved eligible attempts in the denominator
+  without credit and show the sensitivity upper bound if they all succeeded.
+- **Requirement Completion Rate (RCR)** is the primary partial-success
+  diagnostic. Divide complete mandatory requirement IDs by the task's fixed
+  number of mandatory IDs for each scored attempt. Aggregate with equal weight
+  per scored attempt, and report the number scored.
+- **Test Case Pass Rate (TCPR)** supports diagnosis. Divide passed cases by the
+  task's fixed case count for each scored attempt. The score records passed,
+  failed and blocked outcomes explicitly. Blocked cases and unresolved
+  requirements earn no credit in a scored attempt.
 
-For RCR and TCPR, a blocked checkpoint caused by candidate behavior supplies no
-pass evidence. A dependent blocked case stays in the denominator and earns zero
-credit; report it as blocked and do not describe it as directly observed to
-fail. If a confirmed candidate defect makes the entire snapshot unusable, record
-zero credit on both rates, the original fixed denominators, and zero cases
-executed. For unscored outcomes due to infrastructure or unresolved cause, use
-null values and report coverage. Conditional means can differ from scheduled-run
-performance; always display the number and reasons for missing scores.
+`score.py --summarize` aggregates one supplied group from the same task and
+evaluator version. Group by workflow outside the scorer; provide one final
+report per eligible experimental attempt or predeclared replacement slot.
+Do not pool initial or repair-stage snapshots with final attempts, or
+compare rates from different case inventories as though they shared a rubric.
 
 ## Outcomes and adjudication
 
-| Classification | Typical evidence | Accounting |
+| Classification | Evidence | Accounting |
 | --- | --- | --- |
-| Scored candidate | Successful harness setup; candidate satisfies or violates the observable contract. | Include in FTSR, RCR and TCPR. |
-| Confirmed unusable candidate | Candidate-specific import failure, missing entry point, failure to start, or no usable output within the ordinary generation budget. Working control in the same environment supports attribution. | Include as a non-success in FTSR and zero-credit attempt in RCR/TCPR. Preserve blocked cases and record the cause and availability of source. |
-| Verified infrastructure failure | Provider/host failure or broken evaluator dependency, fixture, or test harness independent of the candidate, corroborated with independent evidence. | Exclude from eligible denominators under the frozen rules. Preserve the scheduled slot, raw attempt, and reason. A permitted replacement uses the same condition and a linked new run ID; count the slot once in the primary analysis. |
-| Unresolved failure | Available evidence cannot distinguish a candidate problem from infrastructure. | Retain in the eligible FTSR denominator, without a demonstrated success; keep RCR/TCPR blank. Report an FTSR sensitivity upper bound treating every unresolved eligible attempt as a success. |
-| Off-protocol intervention | Material prompt, code, configuration, or manual change outside the approved workflow. | Report explicitly. Exclude from the primary no-intervention comparison only under predeclared rules; no silent reruns. |
+| Scored | Candidate responses and persisted state observable, with pass, fail or blocked case evidence. | Compute FTSR, RCR and TCPR. |
+| Candidate-specific failure | Confirmed incompatible entry point, application startup failure, or missing Starter projections with a working evaluator. | Include in the eligible denominator. Score observed cases. A wholly unusable candidate gets zero credit. |
+| Infrastructure or evaluator failure | Confirmed setup failure independent of the candidate, such as failure to create a disposable copy, faulty fixture tooling, or unavailable required harness dependency. | Save the diagnostic. Exclude from eligible aggregation and leave report numerators blank. |
+| Unresolved | Unattributed worker timeout/exit, missing candidate import, ambiguous SQLite I/O or fixture failure. | Preserve partial evidence. Include in eligible FTSR, with blank RCR/TCPR until independently adjudicated. |
 
-Record both scheduled slots and actual attempts, all exclusions/replacements,
-attempt coverage, and a review trail. A timeout or budget limit is a recorded
-event, not a sufficient failure attribution. If the candidate can be scored
-after budget exhaustion, report its actual results and the budget event.
+The draft uses a 10-second worker-response watchdog and a 3-second process
+exit watchdog. These govern the harness, not task latency. A timeout is
+unresolved unless independently attributed. The draft conservatively
+withholds run-level partial rates when any case has unresolved or
+infrastructure classification; completed checkpoints remain in evidence.
+For new formal runs preserve all scheduled slots and classify independently of
+condition. Predeclare any replacement rule, link replacement run IDs, and
+record all exclusions. Do not rerun poor outcomes to improve aggregate results.
 
-## Stage and evidence reporting
+## Provenance and repair reporting
 
-Record one row per run and saved snapshot with at least `run_id`, task/profile,
-workflow, repeat/seed, snapshot hash, stage/index, observed feedback, repair
-trigger, Runner status, failure classification, metrics counts and
-denominators, evaluator/manifest version, and evidence pointers. Save
-requirement- and case-level outcomes and checkpoint failure reasons separately.
-Track elapsed generation time, total cost/calls and repair count as secondary
-workflow measures. Keep them separate from API response observations.
+A scored report records the task, evaluator version, copied candidate hash and relevant code hashes,
+per-case and per-requirement evidence, and optional selected Runner metadata.
+A normal submission, budget exhaustion, model calls, cost and elapsed
+generation time are workflow outcomes. They do not alter oracle judgments.
+An absent generation artifact must be tracked in the study's run ledger.
+A confirmed candidate failure without an artifact is an eligible non-success,
+with zero credit under the fixed denominators; a missing archive alone is
+insufficient for attributing failure.
 
-- Compare final snapshots as the primary analysis. Report initial snapshots and
-  within-run initial-to-final changes in RCR and TCPR as secondary outcomes.
-- For runs that actually repaired, report paired adjacent-snapshot changes,
-  counts of requirements gained and regressed, and full-fail to full-pass
-  transitions with the number of evaluable pairs. Report repair eligibility,
-  take-up, missing snapshot pairs and budget stops. An eligible attempt that
-  never repairs does not create a repair pair.
-- Present per-run values and raw counts first. With small samples, use descriptive
-  differences and, if predeclared, uncertainty at the run level. Never treat
-  cases, requests or snapshots as independent samples for significance tests.
-  Repaired runs are selected by failure and budget, so their gains do not
-  identify a causal repair effect.
-- Keep strict-contract, functional v1, and prospective protocol results
-  versioned and separate. A historical replay is a retrospective sensitivity
-  analysis. Rates across different requirement sets or case inventories are
-  not interchangeable.
+For future experiments, compare final states as the primary outcome and
+report initial and post-repair snapshots using the same fixed counts. Report
+within-run gains and regressions with the number of usable pairs. Missing
+initial snapshots remain missing, and runs without repair are not repair
+pairs. Paired differences describe observed trajectories. Repair is selected
+by earlier failure and remaining budget, so these differences cannot isolate
+the causal effect of feedback.
+
+Keep V2 results separate from the original strict-contract benchmark and
+functional v1. Any historical scoring with V2 is retrospective. Small sample
+sizes and different inventories limit conclusions across protocols.
