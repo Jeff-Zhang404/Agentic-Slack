@@ -1,7 +1,13 @@
-# Integrated lifecycle experiment preparation
+# Integrated lifecycle experiment
 
-This is a separate, prospective benchmark awaiting independent review. One
-Runner invocation supplies all five operations to one candidate workspace.
+The shared contract and evaluator were approved before the integrated runs.
+The [pilot](pilots/20261209T225058Z-a25b2eba9f2a/report.md),
+[formal interruption record](formal/20261209T232823Z-2bb9ba95412e/report.md), and
+[combined formal results](formal/20261209T232823Z-2bb9ba95412e/continuations/20261210T010740Z-60c181b84693/report.md)
+document the completed experiment. The status label in the frozen
+[review configuration](review_config.json) records its preparation phase.
+
+One Runner invocation supplies all five operations to one candidate workspace.
 Baseline and Detailed use the same Starter, public goals, dependencies, model
 and overall per-run limits. Detailed alone receives explicit transition and frame conditions, decomposition
 guidance, and visible development checks, with up to two repair sessions against the
@@ -99,37 +105,30 @@ test replaces Agent execution with a synthetic submit/repair sequence to
 verify snapshots and orchestration; no such fault is injected into the
 experimental Starter.
 
-The proposed comparison has five attempts per workflow, shuffled within
-five balanced repeat blocks with schedule seed 42. This seed is for the run
-order only. The proposed per-attempt limits are 900 seconds, 45 model calls,
-and USD 0.75 estimated cost across all sessions. The increased shared budget
-reflects the additional operations. Both conditions use the same limits and
-one planned USD 7.50 batch allowance. These are planning values for review,
-and the batching guard does not provide a hard billed-cost cap.
+The formal schedule assigned five attempts per workflow, shuffled within
+five balanced repeat blocks with seed 42. The seed controls run order. Each
+attempt used limits of 900 seconds, 45 model calls, and USD 0.75 estimated cost
+across all sessions. The original batch allowance was USD 7.50. The approved
+continuation retained the original pending order and treated the Baseline
+efficiency replacement separately. The limits use model cost estimates,
+which are distinct from billed charges.
 
-## Protected pilot after separate approval
+## Historical pilot setup
 
 Use mini-SWE-agent **2.4.6**, **MiniMax M2.5** through Amazon Bedrock
-(`bedrock/converse/minimax.minimax-m2.5`), and **us-east-2**. The exact pilot
-below schedules one Baseline and one Detailed run, under the same budgets.
-The seed controls order only. The combined USD 1.50 allowance is a planning
-estimate, not a hard billing cap. Preview the command by omitting
-`--execute`; loading credentials is unnecessary for preview.
+(`bedrock/converse/minimax.minimax-m2.5`), and **us-east-2**. The pilot scheduled
+one Baseline and one Detailed run with the same per-attempt limits. This
+historical preview reproduces the plan with no credentials or provider calls.
 
 ```zsh
-export AWS_REGION_NAME=us-east-2
-read -rs 'AWS_BEARER_TOKEN_BEDROCK?Bedrock API key: '
-printf '\n'
-export AWS_BEARER_TOKEN_BEDROCK
-
-pilot_dir=$(mktemp -d "${TMPDIR:-/tmp}/agentic-slack-lifecycle-pilot.XXXXXXXX")
 python -B -m agent.batch --tasks lifecycle --variants baseline detailed \
-  --pilot --runs-dir "$pilot_dir" --repeats 1 --order-seed 42 \
+  --pilot --repeats 1 --order-seed 42 \
   --timeout 900 --test-timeout 60 --cost-limit 0.75 --max-calls 45 \
-  --max-repairs 2 --total-cost-limit 1.50 --execute
-
-unset AWS_BEARER_TOKEN_BEDROCK
+  --max-repairs 2 --total-cost-limit 1.50
 ```
+
+The approved live launch used `--execute`, a separate temporary output root,
+and a private clipboard-based credential launcher. [Recorded pilot results](pilots/20261209T225058Z-a25b2eba9f2a/report.md)
 
 The pilot manifest and every run are marked ineligible for formal benchmark
 aggregation. The batch may stop before the second run on a Runner error,
@@ -155,8 +154,8 @@ filesystem, reach the network, or inspect accessible processes, and literal
 redaction does not cover transformed secrets. Keep personal credentials
 and held-out data out of the execution account's accessible files. For a
 strict holdout, use a separate execution checkout or VM with only the public
-Runner, Starter, inputs and Detailed checks. This offline preparation did
-not verify live model access, authentication, or billing.
+Runner, Starter, inputs and Detailed checks. The completed pilot and formal
+reports document live access and accounting for their runs.
 
 ## Snapshot and review workflow
 
@@ -192,7 +191,6 @@ submission, time, calls, cost and repair counts. A repair-stage comparison
 is paired descriptive evidence, since repair depends on observed failures
 and remaining budget.
 
-The [review configuration](review_config.json) records source hashes, exact case mappings,
-and validation commands. Before generation, approve and pin this task contract, case inventory,
-environment, budget and failure-accounting rules. The tests exercise
-bounded SQLite and HTTP behavior, without a formal proof or a latency SLA.
+The [review configuration](review_config.json) preserves the source hashes,
+case mappings, and validation commands pinned for generation. The tests
+exercise bounded SQLite and HTTP behavior.

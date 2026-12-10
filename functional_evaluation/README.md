@@ -1,8 +1,12 @@
-# Post-hoc functional evaluation
+# Functional evaluation and historical V1 replay
 
-This offline suite scores the saved application for the assigned task. Baseline
-and Detailed use the same cases and database fixtures. The published benchmark
-still uses the [archived held-out evaluator](../artifacts/formal/20261128T175509Z-dc1d5b372d2a/evaluation/README.md).
+This page documents **retrospective V1**, the first offline re-scoring of the
+saved standalone applications. The [archived strict results](../artifacts/formal/20261128T175509Z-dc1d5b372d2a/RESULTS.md)
+remain the original formal record. The [retrospective V2 analysis](retrospective_v2/analysis.md)
+re-scores the same workspaces under its separately pinned protocol. The
+[integrated lifecycle study](integrated/README.md) used a prospectively shared
+contract and separate candidates. See the [research summary](../docs/RESEARCH_SUMMARY.md)
+for the relationship among these records.
 
 ## Rubric
 
