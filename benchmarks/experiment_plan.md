@@ -1,5 +1,7 @@
 # Experiment Plan - Agentic-Slack
 
+> Historical planning document for the standalone tasks. The [formal results](../artifacts/formal/20261128T175509Z-dc1d5b372d2a/RESULTS.md) record the decisions used in execution, including the Baseline/Detailed comparison and the team B held-out evaluator. The optional Short comparison and Message History remained proposals for the formal study. See the [research summary](../docs/RESEARCH_SUMMARY.md) for later evaluations.
+
 ## 1. Comparison
 
 **Research question:** Does providing a structured specification together with explicit automated development-test feedback improve a coding agent's ability to implement Slack-like backend tasks compared with a direct natural-language prompt?

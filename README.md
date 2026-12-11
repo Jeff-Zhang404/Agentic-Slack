@@ -1,42 +1,57 @@
 # Agentic-Slack
-Exploring intent-guided AI coding agents for automated software development and benchmarking using Slack-like tasks.
 
-Proposal:
-*Intent-Guided Agentic Development for Slack Channel Messaging (some parts refer to Columbia)*
+Agentic-Slack compares two AI coding workflows on Slack-like FastAPI and SQLite
+tasks. **Baseline** receives a direct natural-language prompt. **Detailed**
+receives a structured specification and development checks with automated
+failure feedback and bounded repair. The main comparison evaluates the
+complete workflows. Both used mini-SWE-agent 2.4.6 and MiniMax M2.5 through
+Amazon Bedrock in `us-east-2`.
 
-For this project, we plan to build a lightweight agentic system that can capture developer intent and help a coding agent complete software development tasks. We will focus on three specific tasks from a Slack Clone: creating channels, posting messages, and retrieving message history. For each task, we will provide specifications and test cases. We will include situations such as duplicate channel names, invalid channel IDs, and empty messages. We aim to build a “press-play” workflow that allows an existing coding agent to implement these tasks, run automated tests, then record results. To evaluate our system, we will compare two approaches: giving the agent natural-language instructions directly and providing structured specifications with feedback from automated tests. Then we will evaluate their performance by multiple metrics, such as time and passed cases.
+Start with the [research summary](docs/RESEARCH_SUMMARY.md) when preparing the
+final team report. The [source and trajectory audit](docs/SOURCE_AND_TRAJECTORY_AUDIT.md)
+connects observed behaviors to candidate code, recorded actions, and evaluator evidence.
 
-## Model and Agent
+## Experiments and evidence
 
-We use mini-SWE-agent (tested with v2.4.6) and MiniMax M2.5 through Amazon Bedrock in `us-east-2`. Both the natural-language baseline and the structured-specification workflow will use the same agent and model.
+| Study | What was evaluated | Authoritative record |
+| --- | --- | --- |
+| Original standalone formal experiment | 20 Create Channel and Post Message attempts. Strict held-out scoring evaluated 19 candidate workspaces. | [Original results and archive](artifacts/formal/20261128T175509Z-dc1d5b372d2a/RESULTS.md) |
+| Retrospective functional V1 and V2 | Offline re-scoring of the same saved workspaces under two functional rubrics. | [V1](functional_evaluation/README.md) · [V2 and cross-evaluator comparison](functional_evaluation/retrospective_v2/analysis.md) |
+| Integrated lifecycle pilot | One Baseline and one Detailed run exercised the five-operation workflow and its scoring pipeline. | [Pilot report](functional_evaluation/integrated/pilots/20261209T225058Z-a25b2eba9f2a/report.md) |
+| Integrated formal experiment | Ten original slots with a prospectively shared contract. One Baseline generation was interrupted by AWS but left a scorable candidate. A separate Baseline replacement supplies a complete resource-use observation. | [Interruption record](functional_evaluation/integrated/formal/20261209T232823Z-2bb9ba95412e/report.md) · [Combined results](functional_evaluation/integrated/formal/20261209T232823Z-2bb9ba95412e/continuations/20261210T010740Z-60c181b84693/report.md) |
+| Controlled repair demonstration | A scripted duplicate-status fault triggered a real development-check failure, one live repair, and nine passing checks. | [Repair evidence](artifacts/repair_demo_2026-11-24/README.md) · [Harness guide](agent/REPAIR_DEMO.md) |
 
-## Current Progress
+The original formal comparison used Baseline and Detailed. Short was used in
+earlier integration work. Message History was an optional item in the proposal.
+The integrated task instead covers creating and renaming channels and posting,
+editing, and deleting messages.
 
-| Owner | Completed work and next step |
+## Repository guide
+
+| Path | Purpose |
 | --- | --- |
-| A - [Specifications](specs/) | Prepared the Baseline and structured inputs, Intent Sheet, and experiment plan. The formal comparison used Baseline and Detailed for both tasks, with five attempts per condition. |
-| B - [Agent and Runner](agent/SPECIFICATION.md) | Built the Bedrock adapter, Runner, and batch tools. Completed all 20 formal attempts, verified the repair demonstration, and exported run-level results. |
-| C - [Starter](starter_app/) and [development checks](checks/dev/) | Delivered the FastAPI/SQLite Starter and development checks. B supplied and ran the held-out evaluator. The API demonstration is ready to replay. |
+| [specs/](specs/), [starter_app/](starter_app/), [starter_lifecycle/](starter_lifecycle/) | Task inputs and shared starting applications. |
+| [checks/](checks/), [tests/](tests/) | Development checks and offline regression tests. |
+| [agent/](agent/), [batch runbook](agent/BATCH_RUNS.md) | Runner, model adapter, snapshot capture, repair loop, and batch scheduling. |
+| [functional_evaluation/](functional_evaluation/README.md) | Historical V1 and V2 scoring, frozen protocol, integrated evaluator, and sanitized results. |
+| [artifacts/](artifacts/README.md), [progress_checks/](progress_checks/README.md) | Original published experiment evidence and dated progress notes. |
+| [docs/](docs/), [presentation guide](docs/PROJECT_DEMO.md) | Research navigation, project plans, and team materials. |
 
-## Verified Milestones
+## Offline verification
 
-- **Integration:** Short Structured passed 9 channel checks and 16 message checks under the initial check version. Baseline diagnostics, costs, and run IDs are in the [integration record](progress_checks/2026-11-23_B_details.md).
-- **Repair:** A scripted fault triggered a real pytest failure and a live MiniMax repair, ending with 9 passing checks. This [controlled demonstration](artifacts/repair_demo_2026-11-24/README.md) is excluded from benchmark comparisons.
-- **Batch tools:** Fifteen offline checks passed for scheduling and score export. [Preview mode](agent/BATCH_RUNS.md) is the default.
+Use the isolated environment and dependency versions in the
+[V2 manifest](functional_evaluation/v2/manifest.json) and
+[integrated setup guide](functional_evaluation/integrated/README.md). These
+checks use local fixtures and synthetic controls.
 
-- **Formal comparison:** 20 attempts and 19 scored candidates. Detailed achieved five full passes in each task. [Results and scoring evidence](artifacts/formal/20261128T175509Z-dc1d5b372d2a/RESULTS.md).
+```sh
+python -B -m pytest -q -p no:cacheprovider tests
+python -B -m functional_evaluation.v2.validate --check
+```
 
-## Repository Guide
-
-| Directory | Purpose |
-| --- | --- |
-| [agent/](agent/SPECIFICATION.md) | Model adapter, Runner, repair demo, batch execution, and metrics export. |
-| `starter_app/`, `specs/`, `checks/`, `tests/` | Starting app, task inputs, development checks, and engineering tests. |
-| [docs/](docs/) | Project overview, team roles, and checklists. |
-| [progress_checks/](progress_checks/README.md) | Dated progress and metrics; latest: [B, 2026-11-28 (Chinese)](progress_checks/2026-11-28_B.md). |
-| [artifacts/](artifacts/README.md) | Selected candidate code and original evidence shared through GitHub. |
-| `runs/` | Ignored local working copies and temporary outputs. |
-
-## Next Steps
-
-Use the formal results to prepare the comparison figure and conclusion. The [presentation guide](docs/PROJECT_DEMO.md) covers both demonstrations.
+The [V2 replay instructions](functional_evaluation/retrospective_v2/analysis.md#validation-and-reproduction)
+and [V1 reproduction commands](functional_evaluation/README.md#reproduce-locally)
+re-score the archived standalone candidates. Integrated reports share case
+verdicts, metrics, and hashes. Their raw snapshots and trajectories are retained
+privately. Keep held-out tests, reports, and private artifacts outside Agent
+execution workspaces.

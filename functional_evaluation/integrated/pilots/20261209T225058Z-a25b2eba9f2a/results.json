@@ -1,0 +1,1694 @@
+{
+  "analysis": "operational pilot only",
+  "benchmark_commit": "60825720384617fec6148344f3149a651e2e9a15",
+  "evaluator_version": "integrated-v2-review.2",
+  "evaluator_sha256": {
+    "integrated/score.py": "50acd32e82dc3c2ff108281442f9b27da07600f4df7e481585278a569d63014e",
+    "v2/adapter.py": "aa40bdb68a1a23f6516680dde3cf250e47d36a7b6ca8ccb83b1662d0c1c9c27d",
+    "v2/worker.py": "dea8a43b7c6a3a929eaaca2c11c45e064c560c7afed8cd050f097c695dd74c05",
+    "v2/oracle.py": "3bc87f06c82d3cebf824d255b2d2dbcdde569338dc9710d3af642b42889f16b1",
+    "v2/scenarios.py": "ef9f3f599552a2e2a569db5de4d4809e74d25fd36c12c2827e8d5a10848158ab",
+    "v2/score.py": "511ac18903d2bc05ef6abe0531c0b3ce36f74c56bed65e9a5d26a8071e3523ef"
+  },
+  "review_config_sha256": "c859018de9c9a18e2709f2e8d8533330b5455472a99a8e168d6d34004dff90c3",
+  "batch_id": "20261209T225058Z-a25b2eba9f2a",
+  "private_batch_manifest_sha256": "a88338255a9beeced80325a8a238702fa2d8013a0064fa10a1cc1c4a0410e759",
+  "benchmark_eligible": false,
+  "model": "bedrock/converse/minimax.minimax-m2.5",
+  "region": "us-east-2",
+  "mini_swe_agent_version": "2.4.6",
+  "order_seed": 42,
+  "planned_order": [
+    "detailed",
+    "baseline"
+  ],
+  "starter_sha256": "798181c1c74327979e55968b50552cd2872a1b24525b13c43440c8c192d6f555",
+  "checks_sha256": "1d0b88a4cd788b51ed71045a9e92c9bf8522cf8516268b0c00c1ffccdf59e1de",
+  "per_run_budget": {
+    "timeout_sec": 900.0,
+    "test_timeout_sec": 60.0,
+    "estimated_cost_usd": 0.75,
+    "max_calls": 45,
+    "structured_max_repairs": 2,
+    "baseline_max_repairs": 0
+  },
+  "batch_estimated_allowance_usd": 1.5,
+  "batch_estimated_cost_usd": 0.240846,
+  "access_probe": {
+    "input_tokens": 42,
+    "output_tokens": 16,
+    "estimated_cost_usd": null
+  },
+  "runs": [
+    {
+      "workflow": "detailed",
+      "run_id": "20261209T225058Z-dcb20ee079c9",
+      "status": "dev_passed",
+      "input_sha256": "b02a767c2ab37053c6d99756f4c9e7d0b03e47633b08df60ca7a89ce348f3147",
+      "private_run_log_sha256": "6f2295badf7a64b3a4673cd16ccfe0c9b9ce7bcc13141460fa3e0bc8bc41e98b",
+      "telemetry": {
+        "model_calls": 15,
+        "generation_elapsed_sec": 114.285,
+        "estimated_cost_usd": 0.0601779,
+        "external_repair_rounds": 0,
+        "human_interventions": 0,
+        "usage": {
+          "prompt_tokens": 157269,
+          "completion_tokens": 10831,
+          "total_tokens": 168100,
+          "reasoning_tokens": 2163
+        },
+        "usage_coverage": {
+          "recorded": 15,
+          "expected": 15
+        },
+        "per_call": [
+          {
+            "index": 1,
+            "prompt_tokens": 2111,
+            "completion_tokens": 64,
+            "total_tokens": 2175,
+            "reasoning_tokens": 39,
+            "estimated_cost_usd": 0.0007101
+          },
+          {
+            "index": 2,
+            "prompt_tokens": 2388,
+            "completion_tokens": 70,
+            "total_tokens": 2458,
+            "reasoning_tokens": 31,
+            "estimated_cost_usd": 0.0008004
+          },
+          {
+            "index": 3,
+            "prompt_tokens": 2959,
+            "completion_tokens": 41,
+            "total_tokens": 3000,
+            "reasoning_tokens": 15,
+            "estimated_cost_usd": 0.0009369
+          },
+          {
+            "index": 4,
+            "prompt_tokens": 3248,
+            "completion_tokens": 63,
+            "total_tokens": 3311,
+            "reasoning_tokens": 12,
+            "estimated_cost_usd": 0.00105
+          },
+          {
+            "index": 5,
+            "prompt_tokens": 3346,
+            "completion_tokens": 51,
+            "total_tokens": 3397,
+            "reasoning_tokens": 8,
+            "estimated_cost_usd": 0.001065
+          },
+          {
+            "index": 6,
+            "prompt_tokens": 4846,
+            "completion_tokens": 156,
+            "total_tokens": 5002,
+            "reasoning_tokens": 121,
+            "estimated_cost_usd": 0.001641
+          },
+          {
+            "index": 7,
+            "prompt_tokens": 5114,
+            "completion_tokens": 2582,
+            "total_tokens": 7696,
+            "reasoning_tokens": 203,
+            "estimated_cost_usd": 0.0046326
+          },
+          {
+            "index": 8,
+            "prompt_tokens": 7723,
+            "completion_tokens": 60,
+            "total_tokens": 7783,
+            "reasoning_tokens": 14,
+            "estimated_cost_usd": 0.0023889
+          },
+          {
+            "index": 9,
+            "prompt_tokens": 10520,
+            "completion_tokens": 2810,
+            "total_tokens": 13330,
+            "reasoning_tokens": 476,
+            "estimated_cost_usd": 0.006528
+          },
+          {
+            "index": 10,
+            "prompt_tokens": 13358,
+            "completion_tokens": 57,
+            "total_tokens": 13415,
+            "reasoning_tokens": 8,
+            "estimated_cost_usd": 0.0040758
+          },
+          {
+            "index": 11,
+            "prompt_tokens": 16251,
+            "completion_tokens": 2724,
+            "total_tokens": 18975,
+            "reasoning_tokens": 417,
+            "estimated_cost_usd": 0.0081441
+          },
+          {
+            "index": 12,
+            "prompt_tokens": 19002,
+            "completion_tokens": 64,
+            "total_tokens": 19066,
+            "reasoning_tokens": 17,
+            "estimated_cost_usd": 0.0057774
+          },
+          {
+            "index": 13,
+            "prompt_tokens": 19706,
+            "completion_tokens": 1068,
+            "total_tokens": 20774,
+            "reasoning_tokens": 349,
+            "estimated_cost_usd": 0.0071934
+          },
+          {
+            "index": 14,
+            "prompt_tokens": 22907,
+            "completion_tokens": 243,
+            "total_tokens": 23150,
+            "reasoning_tokens": 146,
+            "estimated_cost_usd": 0.0071637
+          },
+          {
+            "index": 15,
+            "prompt_tokens": 23790,
+            "completion_tokens": 778,
+            "total_tokens": 24568,
+            "reasoning_tokens": 307,
+            "estimated_cost_usd": 0.0080706
+          }
+        ],
+        "private_trajectory_sha256": "9ded4bfcc10d243dd0df969bcde7856794fe720081f89c0b56b14065b7bf5634"
+      },
+      "runner_development_check": {
+        "passed": 11,
+        "exit_code": 0,
+        "private_output_sha256": "3be601dd376208b8f98e416898ba84d493958f6f2e7585af62959b1b590542eb"
+      },
+      "snapshots": [
+        {
+          "stage": "initial",
+          "source_sha256": "1249dbfecf0986d7929082e24e8880e9500e56d28d47217ed892040335206d1d",
+          "archive_sha256": "5987ff39740e12159d1dc101e4bb76093d08cbbc6bf63222a189716b1c816a7c",
+          "evaluator_candidate_sha256": "d148db74bcd85171a671d98fe0e707c94415f8ecfb1adef16d26cd750e1b5a32",
+          "private_score_sha256": "e4d5126a9732c323abefb894bb830f1da6d48e66233610e5faebdb7cd88cddac",
+          "full_task_success": true,
+          "outcome": "scored",
+          "RCR": {
+            "passed": 8,
+            "total": 8,
+            "rate": 1.0
+          },
+          "TCPR": {
+            "passed": 49,
+            "total": 49,
+            "rate": 1.0
+          },
+          "failed_cases": [],
+          "blocked_cases": []
+        },
+        {
+          "stage": "final",
+          "source_sha256": "1249dbfecf0986d7929082e24e8880e9500e56d28d47217ed892040335206d1d",
+          "archive_sha256": "5987ff39740e12159d1dc101e4bb76093d08cbbc6bf63222a189716b1c816a7c",
+          "evaluator_candidate_sha256": "d148db74bcd85171a671d98fe0e707c94415f8ecfb1adef16d26cd750e1b5a32",
+          "private_score_sha256": "e4d5126a9732c323abefb894bb830f1da6d48e66233610e5faebdb7cd88cddac",
+          "full_task_success": true,
+          "outcome": "scored",
+          "RCR": {
+            "passed": 8,
+            "total": 8,
+            "rate": 1.0
+          },
+          "TCPR": {
+            "passed": 49,
+            "total": 49,
+            "rate": 1.0
+          },
+          "failed_cases": [],
+          "blocked_cases": []
+        }
+      ],
+      "shared_initial_final_case_evidence": {
+        "requirements": {
+          "LC-01": "pass",
+          "LC-02": "pass",
+          "LC-03": "pass",
+          "LC-04": "pass",
+          "LC-05": "pass",
+          "LC-06": "pass",
+          "LC-07": "pass",
+          "LC-08": "pass"
+        },
+        "cases": {
+          "create": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 201
+              }
+            ]
+          },
+          "create-duplicate": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 409
+              }
+            ]
+          },
+          "rename": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 204
+              }
+            ]
+          },
+          "rename-duplicate": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 409
+              }
+            ]
+          },
+          "rename-missing": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 404
+              }
+            ]
+          },
+          "post": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 201
+              }
+            ]
+          },
+          "post-missing": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 404
+              }
+            ]
+          },
+          "edit": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 204
+              }
+            ]
+          },
+          "edit-missing": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 404
+              }
+            ]
+          },
+          "edit-wrong-parent": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 404
+              }
+            ]
+          },
+          "delete": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 204
+              }
+            ]
+          },
+          "delete-missing": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 404
+              }
+            ]
+          },
+          "delete-wrong-parent": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 404
+              }
+            ]
+          },
+          "health": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 200
+              }
+            ]
+          },
+          "create-invalid-missing": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "create-invalid-null": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "create-invalid-number": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "create-invalid-boolean": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "create-invalid-blank": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "create-invalid-non-object": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "create-invalid-malformed": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "create-invalid-empty": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "rename-invalid-missing": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "rename-invalid-null": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "rename-invalid-number": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "rename-invalid-boolean": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "rename-invalid-blank": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "rename-invalid-non-object": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "rename-invalid-malformed": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "rename-invalid-empty": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "post-invalid-missing": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "post-invalid-null": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "post-invalid-number": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "post-invalid-boolean": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "post-invalid-blank": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "post-invalid-non-object": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "post-invalid-malformed": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "post-invalid-empty": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "edit-invalid-missing": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "edit-invalid-null": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "edit-invalid-number": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "edit-invalid-boolean": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "edit-invalid-blank": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "edit-invalid-non-object": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "edit-invalid-malformed": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "edit-invalid-empty": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 400
+              }
+            ]
+          },
+          "edit-missing-message": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 404
+              }
+            ]
+          },
+          "delete-missing-message": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 404
+              }
+            ]
+          },
+          "lifecycle": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 201
+              },
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 201
+              },
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 201
+              },
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 204
+              },
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 204
+              },
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 204
+              },
+              {
+                "status": "pass",
+                "integrity": true
+              },
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 200
+              },
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 201
+              }
+            ]
+          }
+        },
+        "route_probes": {
+          "POST /channels": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 201
+              }
+            ]
+          },
+          "PATCH /channels/17": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 204
+              }
+            ]
+          },
+          "POST /channels/17/messages": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 201
+              }
+            ]
+          },
+          "PATCH /channels/17/messages/31": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 204
+              }
+            ]
+          },
+          "DELETE /channels/17/messages/31": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 204
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "workflow": "baseline",
+      "run_id": "20261209T225252Z-4e05027ece7f",
+      "status": "submitted",
+      "input_sha256": "9ef79ac35488a76b3f5fbfcdb7b19942a20bc110ccd777b36fb8944c85d4eaf8",
+      "private_run_log_sha256": "4b1c2bc90248ebeaad20e4087e7c3cfb37d6b3eda3df62fabed0561e6ec95c31",
+      "telemetry": {
+        "model_calls": 24,
+        "generation_elapsed_sec": 400.128,
+        "estimated_cost_usd": 0.1806681,
+        "external_repair_rounds": 0,
+        "human_interventions": 0,
+        "usage": {
+          "prompt_tokens": 484699,
+          "completion_tokens": 29382,
+          "total_tokens": 514081,
+          "reasoning_tokens": 3391
+        },
+        "usage_coverage": {
+          "recorded": 24,
+          "expected": 24
+        },
+        "per_call": [
+          {
+            "index": 1,
+            "prompt_tokens": 1480,
+            "completion_tokens": 60,
+            "total_tokens": 1540,
+            "reasoning_tokens": 22,
+            "estimated_cost_usd": 0.000516
+          },
+          {
+            "index": 2,
+            "prompt_tokens": 1575,
+            "completion_tokens": 43,
+            "total_tokens": 1618,
+            "reasoning_tokens": 16,
+            "estimated_cost_usd": 0.0005241
+          },
+          {
+            "index": 3,
+            "prompt_tokens": 2119,
+            "completion_tokens": 44,
+            "total_tokens": 2163,
+            "reasoning_tokens": 17,
+            "estimated_cost_usd": 0.0006885
+          },
+          {
+            "index": 4,
+            "prompt_tokens": 2411,
+            "completion_tokens": 231,
+            "total_tokens": 2642,
+            "reasoning_tokens": 188,
+            "estimated_cost_usd": 0.0010005
+          },
+          {
+            "index": 5,
+            "prompt_tokens": 2830,
+            "completion_tokens": 1016,
+            "total_tokens": 3846,
+            "reasoning_tokens": 144,
+            "estimated_cost_usd": 0.0020682
+          },
+          {
+            "index": 6,
+            "prompt_tokens": 3873,
+            "completion_tokens": 2222,
+            "total_tokens": 6095,
+            "reasoning_tokens": 46,
+            "estimated_cost_usd": 0.0038283
+          },
+          {
+            "index": 7,
+            "prompt_tokens": 6122,
+            "completion_tokens": 3434,
+            "total_tokens": 9556,
+            "reasoning_tokens": 64,
+            "estimated_cost_usd": 0.0059574
+          },
+          {
+            "index": 8,
+            "prompt_tokens": 9700,
+            "completion_tokens": 207,
+            "total_tokens": 9907,
+            "reasoning_tokens": 58,
+            "estimated_cost_usd": 0.0031584
+          },
+          {
+            "index": 9,
+            "prompt_tokens": 10089,
+            "completion_tokens": 2076,
+            "total_tokens": 12165,
+            "reasoning_tokens": 199,
+            "estimated_cost_usd": 0.0055179
+          },
+          {
+            "index": 10,
+            "prompt_tokens": 12192,
+            "completion_tokens": 2153,
+            "total_tokens": 14345,
+            "reasoning_tokens": 149,
+            "estimated_cost_usd": 0.0062412
+          },
+          {
+            "index": 11,
+            "prompt_tokens": 14372,
+            "completion_tokens": 49,
+            "total_tokens": 14421,
+            "reasoning_tokens": 12,
+            "estimated_cost_usd": 0.0043704
+          },
+          {
+            "index": 12,
+            "prompt_tokens": 16860,
+            "completion_tokens": 335,
+            "total_tokens": 17195,
+            "reasoning_tokens": 261,
+            "estimated_cost_usd": 0.00546
+          },
+          {
+            "index": 13,
+            "prompt_tokens": 17350,
+            "completion_tokens": 2092,
+            "total_tokens": 19442,
+            "reasoning_tokens": 41,
+            "estimated_cost_usd": 0.0077154
+          },
+          {
+            "index": 14,
+            "prompt_tokens": 19470,
+            "completion_tokens": 60,
+            "total_tokens": 19530,
+            "reasoning_tokens": 16,
+            "estimated_cost_usd": 0.005913
+          },
+          {
+            "index": 15,
+            "prompt_tokens": 20735,
+            "completion_tokens": 4124,
+            "total_tokens": 24859,
+            "reasoning_tokens": 569,
+            "estimated_cost_usd": 0.0111693
+          },
+          {
+            "index": 16,
+            "prompt_tokens": 26718,
+            "completion_tokens": 3652,
+            "total_tokens": 30370,
+            "reasoning_tokens": 144,
+            "estimated_cost_usd": 0.0123978
+          },
+          {
+            "index": 17,
+            "prompt_tokens": 32229,
+            "completion_tokens": 1906,
+            "total_tokens": 34135,
+            "reasoning_tokens": 349,
+            "estimated_cost_usd": 0.0119559
+          },
+          {
+            "index": 18,
+            "prompt_tokens": 34240,
+            "completion_tokens": 1901,
+            "total_tokens": 36141,
+            "reasoning_tokens": 76,
+            "estimated_cost_usd": 0.0125532
+          },
+          {
+            "index": 19,
+            "prompt_tokens": 36921,
+            "completion_tokens": 2637,
+            "total_tokens": 39558,
+            "reasoning_tokens": 566,
+            "estimated_cost_usd": 0.0142407
+          },
+          {
+            "index": 20,
+            "prompt_tokens": 40532,
+            "completion_tokens": 147,
+            "total_tokens": 40679,
+            "reasoning_tokens": 42,
+            "estimated_cost_usd": 0.012336
+          },
+          {
+            "index": 21,
+            "prompt_tokens": 40706,
+            "completion_tokens": 65,
+            "total_tokens": 40771,
+            "reasoning_tokens": 23,
+            "estimated_cost_usd": 0.0122898
+          },
+          {
+            "index": 22,
+            "prompt_tokens": 43227,
+            "completion_tokens": 46,
+            "total_tokens": 43273,
+            "reasoning_tokens": 20,
+            "estimated_cost_usd": 0.0130233
+          },
+          {
+            "index": 23,
+            "prompt_tokens": 44328,
+            "completion_tokens": 131,
+            "total_tokens": 44459,
+            "reasoning_tokens": 43,
+            "estimated_cost_usd": 0.0134556
+          },
+          {
+            "index": 24,
+            "prompt_tokens": 44620,
+            "completion_tokens": 751,
+            "total_tokens": 45371,
+            "reasoning_tokens": 326,
+            "estimated_cost_usd": 0.0142872
+          }
+        ],
+        "private_trajectory_sha256": "0dcf07269757527b989d5fd1d4af12deebf4b2646bca48ff2016aa52746837e6"
+      },
+      "runner_development_check": null,
+      "snapshots": [
+        {
+          "stage": "initial",
+          "source_sha256": "6132484c131712c77fd782b993e1bef920737a92d84dad68068842644cedf2fe",
+          "archive_sha256": "1339bd2fb52573d8eea0750b3ca38237a96de053a305a876ed270acbd860d266",
+          "evaluator_candidate_sha256": "b3cb33bb3f8708dad48eed509a1821145909f4af10fac1bbea817c133cbd591c",
+          "private_score_sha256": "ffad658b4733c91152b1abd204ff34c635d55a13b15c41af28c9cf8deda382c1",
+          "full_task_success": true,
+          "outcome": "scored",
+          "RCR": {
+            "passed": 8,
+            "total": 8,
+            "rate": 1.0
+          },
+          "TCPR": {
+            "passed": 49,
+            "total": 49,
+            "rate": 1.0
+          },
+          "failed_cases": [],
+          "blocked_cases": []
+        },
+        {
+          "stage": "final",
+          "source_sha256": "6132484c131712c77fd782b993e1bef920737a92d84dad68068842644cedf2fe",
+          "archive_sha256": "1339bd2fb52573d8eea0750b3ca38237a96de053a305a876ed270acbd860d266",
+          "evaluator_candidate_sha256": "b3cb33bb3f8708dad48eed509a1821145909f4af10fac1bbea817c133cbd591c",
+          "private_score_sha256": "ffad658b4733c91152b1abd204ff34c635d55a13b15c41af28c9cf8deda382c1",
+          "full_task_success": true,
+          "outcome": "scored",
+          "RCR": {
+            "passed": 8,
+            "total": 8,
+            "rate": 1.0
+          },
+          "TCPR": {
+            "passed": 49,
+            "total": 49,
+            "rate": 1.0
+          },
+          "failed_cases": [],
+          "blocked_cases": []
+        }
+      ],
+      "shared_initial_final_case_evidence": {
+        "requirements": {
+          "LC-01": "pass",
+          "LC-02": "pass",
+          "LC-03": "pass",
+          "LC-04": "pass",
+          "LC-05": "pass",
+          "LC-06": "pass",
+          "LC-07": "pass",
+          "LC-08": "pass"
+        },
+        "cases": {
+          "create": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 201
+              }
+            ]
+          },
+          "create-duplicate": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 409
+              }
+            ]
+          },
+          "rename": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 200
+              }
+            ]
+          },
+          "rename-duplicate": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 409
+              }
+            ]
+          },
+          "rename-missing": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 404
+              }
+            ]
+          },
+          "post": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 201
+              }
+            ]
+          },
+          "post-missing": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 404
+              }
+            ]
+          },
+          "edit": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 200
+              }
+            ]
+          },
+          "edit-missing": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 404
+              }
+            ]
+          },
+          "edit-wrong-parent": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 404
+              }
+            ]
+          },
+          "delete": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 200
+              }
+            ]
+          },
+          "delete-missing": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 404
+              }
+            ]
+          },
+          "delete-wrong-parent": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 404
+              }
+            ]
+          },
+          "health": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 200
+              }
+            ]
+          },
+          "create-invalid-missing": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "create-invalid-null": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "create-invalid-number": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "create-invalid-boolean": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "create-invalid-blank": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "create-invalid-non-object": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "create-invalid-malformed": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "create-invalid-empty": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "rename-invalid-missing": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "rename-invalid-null": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "rename-invalid-number": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "rename-invalid-boolean": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "rename-invalid-blank": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "rename-invalid-non-object": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "rename-invalid-malformed": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "rename-invalid-empty": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "post-invalid-missing": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "post-invalid-null": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "post-invalid-number": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "post-invalid-boolean": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "post-invalid-blank": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "post-invalid-non-object": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "post-invalid-malformed": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "post-invalid-empty": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "edit-invalid-missing": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "edit-invalid-null": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "edit-invalid-number": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "edit-invalid-boolean": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "edit-invalid-blank": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "edit-invalid-non-object": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "edit-invalid-malformed": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "edit-invalid-empty": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 422
+              }
+            ]
+          },
+          "edit-missing-message": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 404
+              }
+            ]
+          },
+          "delete-missing-message": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 404
+              }
+            ]
+          },
+          "lifecycle": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 201
+              },
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 201
+              },
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 201
+              },
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 200
+              },
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 200
+              },
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 200
+              },
+              {
+                "status": "pass",
+                "integrity": true
+              },
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 200
+              },
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 201
+              }
+            ]
+          }
+        },
+        "route_probes": {
+          "POST /channels": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 201
+              }
+            ]
+          },
+          "PATCH /channels/17": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 200
+              }
+            ]
+          },
+          "POST /channels/17/messages": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 201
+              }
+            ]
+          },
+          "PATCH /channels/17/messages/31": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 200
+              }
+            ]
+          },
+          "DELETE /channels/17/messages/31": {
+            "status": "pass",
+            "checkpoints": [
+              {
+                "status": "pass",
+                "integrity": true,
+                "http_status": 200
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

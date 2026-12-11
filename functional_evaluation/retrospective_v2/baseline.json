@@ -1,0 +1,13 @@
+{
+  "id": "functional-v2-retrospective-baseline-1",
+  "evaluator_version": "functional-v2-draft.2",
+  "commit": "2461a83071f9e451e7c873add461bf5faac8ebe8",
+  "manifest_sha256": "6ffce31bbfc6734b3874abb0fc28804c4dafd9ede64cd1cc8ec483821a911ff4",
+  "scope": "Approved evaluator baseline for this retrospective replay. Future justified revisions require a new version.",
+  "validation_command": "python -B -m functional_evaluation.v2.validate --check",
+  "regression_command": "python -B -m pytest -q -p no:cacheprovider tests/starter tests/agent",
+  "validation_results": {
+    "synthetic_controls": "21 configurations validated; manifest reproduced",
+    "regression_tests": "20 passed; one Starlette/AnyIO deprecation warning"
+  }
+}
